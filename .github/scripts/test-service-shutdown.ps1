@@ -56,8 +56,8 @@ try {
 
     $state = sc.exe query $service | Out-String
     if ($state -notmatch 'ACCEPTS_PRESHUTDOWN') { throw "The service doesn't stop before a Windows shutdown: $state" }
-    $wait = sc.exe qpreshutdown $service | Out-String
-    if ($wait -notmatch '\b75000\b') { throw "Windows should wait 75000 ms for the service at a shutdown: $wait" }
+    $wait = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\$service").PreshutdownTimeout
+    if ($wait -ne 75000) { throw "Windows should wait 75000 ms for the service at a shutdown, not: $wait" }
     Write-Output 'Windows shutdown settings passed'
 
     $set = Invoke-Cli SET persist_key persist_value

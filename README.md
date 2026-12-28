@@ -328,11 +328,7 @@ If `RedisService.exe` itself is ended (Task Manager, for example), its Redis goe
 
 Before Windows shuts down or restarts, it lets the service stop Redis first and waits for it: as long as `--shutdown-timeout` plus 15 seconds, 75 seconds by default. Without this, Windows gives all services together only a few seconds (`WaitToKillServiceTimeout`, 5 seconds by default), and a longer save would be cut off. Redis stops before the other services do, so programs that are still running then can't reach it any more.
 
-`install` sets that time. A service installed with version 1.0.0 or older keeps Windows's own 10 seconds after an update of the exe, until it is installed again or an administrator sets the time (milliseconds):
-
-```bat
-sc.exe preshutdown Redis 75000
-```
+`install` sets that time. A service installed with version 1.0.0 or older keeps Windows's own 10 seconds after an update of the exe, until it is installed again.
 
 ### Service account and folder access
 
