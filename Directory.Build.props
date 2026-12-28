@@ -9,7 +9,7 @@
 	     features, the first one when an existing setup has to be changed by hand.
 	     The release build stops if that was forgotten (scripts/release-tag.ps1). -->
 	<PropertyGroup>
-		<WindowsToolsVersion>1.0.0</WindowsToolsVersion>
+		<WindowsToolsVersion>1.0.1</WindowsToolsVersion>
 	</PropertyGroup>
 
 </Project>

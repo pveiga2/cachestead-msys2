@@ -322,6 +322,18 @@ Options:
 
 If redis-server exits while the service should be running, the service stops with an error and Windows restarts it. The default delays are 5 s, 10 s, then 30 s for every later failure; the failure count resets after a day. Change them with `--restart-delays`, e.g. `--restart-delays 120,300` restarts after 2 minutes, then every 5 minutes.
 
+If `RedisService.exe` itself is ended (Task Manager, for example), its Redis goes on alone. When the service starts again, it asks that Redis to save and exit, waits up to `--shutdown-timeout` for it, and then starts a new one, so no data is lost and the port is free. It does this only for a Redis that uses the same config file, including one you started by hand; anything else on the port is left alone, and the start fails as before.
+
+### Windows shutdown and restart
+
+Before Windows shuts down or restarts, it lets the service stop Redis first and waits for it: as long as `--shutdown-timeout` plus 15 seconds, 75 seconds by default. Without this, Windows gives all services together only a few seconds (`WaitToKillServiceTimeout`, 5 seconds by default), and a longer save would be cut off. Redis stops before the other services do, so programs that are still running then can't reach it any more.
+
+`install` sets that time. A service installed with version 1.0.0 or older keeps Windows's own 10 seconds after an update of the exe, until it is installed again or an administrator sets the time (milliseconds):
+
+```bat
+sc.exe preshutdown Redis 75000
+```
+
 ### Service account and folder access
 
 By default the service runs as its own low-privilege virtual account, `NT SERVICE\<service name>`. `install` gives that account (or the one set with `--account`) read access to the config file and write access to:
@@ -369,7 +381,7 @@ The service writes to the Windows Application event log, source `Redis`, so moni
 | ID | Level | When |
 |----|-------|------|
 | 1000 | Information | Redis started (version, PID, config file) |
-| 1001 | Information | Redis stopped cleanly after a stop request (it saved according to redis.conf) |
+| 1001 | Information | Redis stopped cleanly after a stop request or before a Windows shutdown (it saved according to redis.conf) |
 | 1002 | Error | Redis exited unexpectedly; Windows restarts the service |
 | 1003 | Error | Redis failed to start |
 | 1004 | Error | Redis did not exit in time after a stop request and was killed (unsaved writes lost) |

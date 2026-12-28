@@ -39,6 +39,12 @@ public class RedisConfiguration
     public const int DefaultGracefulShutdownTimeoutMs = 60_000;
 
     /// <summary>
+    /// What the service gets on top of the graceful timeout, for ending Redis
+    /// by force and writing the last log lines.
+    /// </summary>
+    public const int StopMarginMs = 15_000;
+
+    /// <summary>
     /// Log file settings, or null to log only to the event log / console.
     /// </summary>
     public LogSettings? Log { get; init; }
@@ -138,15 +144,15 @@ public class RedisConfiguration
     }
 
     /// <summary>
-    /// Builds the redis-cli arguments that ask the running server to shut down.
+    /// Builds the redis-cli arguments that send a command to the running server.
     /// redis-cli only takes connection options followed by the command, so the
     /// config file and --dir must NOT be passed here (redis-cli would treat the
-    /// config path as the command name and never send SHUTDOWN). Plain SHUTDOWN
+    /// config path as the command name and never send the command). Plain SHUTDOWN
     /// makes Redis save according to its own persistence settings.
     /// </summary>
-    public string BuildCliShutdownArguments(RedisConnectionSettings connection)
+    public string BuildCliArguments(RedisConnectionSettings connection, string command)
     {
         var port = Port ?? connection.Port;
-        return $"-h {connection.Host} -p {port} SHUTDOWN";
+        return $"-h {connection.Host} -p {port} {command}";
     }
 }

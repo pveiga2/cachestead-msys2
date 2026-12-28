@@ -124,7 +124,8 @@ class Program
                 options.StartMode,
                 account,
                 options.Password,
-                options.RestartDelaysSeconds);
+                options.RestartDelaysSeconds,
+                (options.ShutdownTimeoutSeconds is int seconds ? seconds * 1000 : RedisConfiguration.DefaultGracefulShutdownTimeoutMs) + RedisConfiguration.StopMarginMs);
 
             Console.WriteLine($"Service '{options.ServiceName}' installed, running as {account ?? "LocalSystem"}, start type {options.StartMode}.");
             var delays = options.RestartDelaysSeconds ?? ServiceManager.DefaultRestartDelaysSeconds;
@@ -501,7 +502,7 @@ class Program
                 // default), which would force-kill Redis mid-save. Give it the
                 // full graceful timeout plus a margin.
                 services.Configure<HostOptions>(o =>
-                    o.ShutdownTimeout = TimeSpan.FromMilliseconds(config.GracefulShutdownTimeoutMs) + TimeSpan.FromSeconds(15));
+                    o.ShutdownTimeout = TimeSpan.FromMilliseconds(config.GracefulShutdownTimeoutMs + RedisConfiguration.StopMarginMs));
                 // Takes the place of the one from UseWindowsService.
                 if (OperatingSystem.IsWindows() && WindowsServiceHelpers.IsWindowsService())
                     services.AddSingleton<IHostLifetime, RedisServiceLifetime>();
