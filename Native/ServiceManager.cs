@@ -86,6 +86,18 @@ public static class ServiceManager
         uint dwInfoLevel,
         ref SERVICE_DELAYED_AUTO_START_INFO lpInfo);
 
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool ChangeServiceConfig2(
+        IntPtr hService,
+        uint dwInfoLevel,
+        ref SERVICE_PRESHUTDOWN_INFO lpInfo);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SERVICE_PRESHUTDOWN_INFO
+    {
+        public uint dwPreshutdownTimeout;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct SERVICE_DELAYED_AUTO_START_INFO
     {
@@ -166,6 +178,7 @@ public static class ServiceManager
     private const uint SERVICE_CONFIG_FAILURE_ACTIONS = 2;
     private const uint SERVICE_CONFIG_DELAYED_AUTO_START_INFO = 3;
     private const uint SERVICE_CONFIG_FAILURE_ACTIONS_FLAG = 4;
+    private const uint SERVICE_CONFIG_PRESHUTDOWN_INFO = 7;
 
     // Recovery action types
     private const uint SC_ACTION_RESTART = 1;
@@ -189,6 +202,8 @@ public static class ServiceManager
     /// <param name="startMode">auto, delayed-auto, manual or disabled.</param>
     /// <param name="restartDelaysSeconds">Delays before each restart after a
     /// failure (the last one repeats); null for the defaults, empty for none.</param>
+    /// <param name="preshutdownTimeoutMs">How long Windows waits for the
+    /// service to stop before it shuts down; null for Windows's own default.</param>
     public static void InstallService(
         string serviceName,
         string binaryPath,
@@ -197,7 +212,8 @@ public static class ServiceManager
         string startMode = "auto",
         string? account = null,
         string? password = null,
-        IReadOnlyList<int>? restartDelaysSeconds = null)
+        IReadOnlyList<int>? restartDelaysSeconds = null,
+        int? preshutdownTimeoutMs = null)
     {
         var scManager = OpenSCManager(null, null, SC_MANAGER_ALL_ACCESS);
         if (scManager == IntPtr.Zero)
@@ -257,6 +273,11 @@ public static class ServiceManager
                 if (delays.Count > 0)
                 {
                     SetRestartOnFailure(service, delays);
+                }
+
+                if (preshutdownTimeoutMs is int timeout)
+                {
+                    SetPreshutdownTimeout(service, timeout);
                 }
             }
             finally
@@ -430,6 +451,20 @@ public static class ServiceManager
         if (!ChangeServiceConfig2(service, SERVICE_CONFIG_DELAYED_AUTO_START_INFO, ref info))
         {
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Failed to set delayed auto-start");
+        }
+    }
+
+    /// <summary>
+    /// How long Windows waits for the service before it shuts down. Without
+    /// this it is 10 s (from Windows 10 1703 and Server 2019 on), too short for
+    /// Redis to save a lot of data. See RedisServiceLifetime.
+    /// </summary>
+    private static void SetPreshutdownTimeout(IntPtr service, int milliseconds)
+    {
+        var info = new SERVICE_PRESHUTDOWN_INFO { dwPreshutdownTimeout = (uint)milliseconds };
+        if (!ChangeServiceConfig2(service, SERVICE_CONFIG_PRESHUTDOWN_INFO, ref info))
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Failed to set the time Windows waits for the service at shutdown");
         }
     }
 

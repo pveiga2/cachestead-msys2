@@ -1,5 +1,8 @@
 // From redis-windows (https://github.com/redis-windows/redis-windows, Apache License 2.0); changed since, see NOTICE.
 using System.Diagnostics;
+using System.Net.NetworkInformation;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using RedisService.Logging;
 
@@ -18,6 +21,7 @@ public class RedisProcessManager : IDisposable
     private volatile bool _stopping;
     private Task<string>? _cliStdout;
     private Task<string>? _cliStderr;
+    private Mutex? _claim;
     private RollingLogFile? _stdoutLog;
     private RollingLogFile? _stderrLog;
 
@@ -66,6 +70,8 @@ public class RedisProcessManager : IDisposable
                 _logger?.LogError("redis-server.exe not found: {Path}", redisServerPath);
                 return false;
             }
+
+            await StopLeftoverRedisAsync();
 
             var arguments = _config.BuildArguments();
             _logger?.LogInformation("Starting Redis: {Path} {Args}", redisServerPath, arguments);
@@ -123,6 +129,88 @@ public class RedisProcessManager : IDisposable
     }
 
     /// <summary>
+    /// If RedisService.exe itself was killed, its Redis goes on alone: it keeps
+    /// the port, so the new one can't start, and it holds the newest data, so it
+    /// must not be killed. Ask it to SHUTDOWN (it saves first) and wait for it.
+    /// Only a Redis that says it uses our configuration file is stopped, and
+    /// only if no other RedisService.exe looks after it. Anything else on the
+    /// port is left alone; Redis then reports the port as taken.
+    /// </summary>
+    private async Task StopLeftoverRedisAsync()
+    {
+        var configFile = Path.GetFullPath(_config.ConfigFilePath);
+        if (!ClaimConfigFile(configFile))
+        {
+            _logger?.LogWarning("Another RedisService.exe already runs Redis with {ConfigFile}", configFile);
+            return;
+        }
+
+        var port = _config.Port ?? RedisConnectionSettings.FromConfigFile(configFile).Port;
+        if (!IsListening(port))
+            return;
+
+        using (var info = StartCli("INFO server"))
+        {
+            var output = await WaitForCliAsync(info, 10_000);
+            var otherConfig = output?.Split('\n').FirstOrDefault(l => l.StartsWith("config_file:"))?["config_file:".Length..].Trim();
+            if (string.IsNullOrEmpty(otherConfig)
+                || !string.Equals(RedisConfiguration.FromRedisPath(otherConfig, AppContext.BaseDirectory), configFile, StringComparison.OrdinalIgnoreCase))
+            {
+                _logger?.LogWarning("Port {Port} is in use, and not by a Redis with {ConfigFile}, so it is left alone. Answer to INFO: {Answer}",
+                    port, configFile, otherConfig ?? output ?? "none");
+                return;
+            }
+        }
+
+        _logger?.LogWarning("A Redis with {ConfigFile} is still running on port {Port}, left over from a RedisService.exe that was ended (or started by hand). Asking it to save and exit before starting a new one.", configFile, port);
+        var waited = Stopwatch.StartNew();
+        using (var shutdown = StartCli("SHUTDOWN"))
+        {
+            // redis-cli ends when Redis has ended, or at once if Redis refuses
+            // (for example because it can't save) and then says why.
+            var output = await WaitForCliAsync(shutdown, _config.GracefulShutdownTimeoutMs);
+            if (!string.IsNullOrEmpty(output))
+                _logger?.LogWarning("redis-cli SHUTDOWN output: {Output}", output);
+            for (int i = 0; i < 25 && IsListening(port); i++)
+                await Task.Delay(200);
+        }
+
+        if (IsListening(port))
+            _logger?.LogError("The left-over Redis on port {Port} did not exit. It keeps running with its data; stop it by hand (redis-cli SHUTDOWN).", port);
+        else
+            _logger?.LogInformation("The left-over Redis saved and exited after {Milliseconds} ms", waited.ElapsedMilliseconds);
+    }
+
+    /// <summary>
+    /// Marks the configuration file as looked after by this process, until the
+    /// process ends in whatever way. False if another process has marked it.
+    /// </summary>
+    private bool ClaimConfigFile(string configFile)
+    {
+        if (_claim != null)
+            return true;
+
+        var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(configFile.ToUpperInvariant())));
+        try
+        {
+            var claim = new Mutex(false, $@"Global\RedisService-{name}", out var isNew);
+            if (isNew)
+                _claim = claim;
+            else
+                claim.Dispose();
+            return isNew;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false; // it exists and belongs to another account
+        }
+    }
+
+    /// <summary>Asks Windows instead of connecting: a refused connection takes a second or two.</summary>
+    private static bool IsListening(int port) =>
+        IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(e => e.Port == port);
+
+    /// <summary>
     /// Stops Redis: asks it to SHUTDOWN (which saves according to redis.conf),
     /// waits up to GracefulShutdownTimeoutMs for it to exit, and only then
     /// force-kills it. A force-kill loses writes made since the last save.
@@ -144,7 +232,7 @@ public class RedisProcessManager : IDisposable
         deadline.CancelAfter(_config.GracefulShutdownTimeoutMs);
 
         var exited = WaitForExitAsync(process, deadline.Token);
-        using var cli = StartShutdownCli();
+        using var cli = StartCli("SHUTDOWN");
 
         try
         {
@@ -178,23 +266,23 @@ public class RedisProcessManager : IDisposable
     }
 
     /// <summary>
-    /// Starts "redis-cli -h host -p port SHUTDOWN". The password from
+    /// Starts "redis-cli -h host -p port command". The password from
     /// requirepass is passed through the REDISCLI_AUTH environment variable so
     /// it never appears on a command line.
     /// </summary>
-    private Process? StartShutdownCli()
+    private Process? StartCli(string command)
     {
         var redisCliPath = Path.Combine(AppContext.BaseDirectory, "redis-cli.exe");
         if (!File.Exists(redisCliPath))
         {
-            _logger?.LogWarning("redis-cli.exe not found; cannot send SHUTDOWN");
+            _logger?.LogWarning("redis-cli.exe not found; cannot send {Command}", command);
             return null;
         }
 
         try
         {
             var connection = RedisConnectionSettings.FromConfigFile(Path.GetFullPath(_config.ConfigFilePath));
-            var args = _config.BuildCliShutdownArguments(connection);
+            var args = _config.BuildCliArguments(connection, command);
             _logger?.LogInformation("Sending: redis-cli {Args}", args);
 
             var startInfo = new ProcessStartInfo(redisCliPath, args)
@@ -219,35 +307,47 @@ public class RedisProcessManager : IDisposable
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "Failed to start redis-cli SHUTDOWN");
+            _logger?.LogWarning(ex, "Failed to start redis-cli {Command}", command);
             return null;
         }
     }
 
     /// <summary>
-    /// Logs what redis-cli printed (for example an auth error, or Redis
-    /// refusing to shut down because the save failed).
+    /// Waits for redis-cli and returns what it printed; null if it could not be
+    /// started or did not finish in time (it is ended then).
     /// </summary>
-    private async Task LogCliResultAsync(Process? cli)
+    private async Task<string?> WaitForCliAsync(Process? cli, int timeoutMs)
     {
         if (cli == null)
-            return;
+            return null;
 
         try
         {
-            using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            using var wait = new CancellationTokenSource(timeoutMs);
             await cli.WaitForExitAsync(wait.Token);
         }
         catch (OperationCanceledException)
         {
             try { cli.Kill(); } catch { }
-            _logger?.LogWarning("redis-cli SHUTDOWN did not finish");
-            return;
+            _logger?.LogWarning("redis-cli did not finish within {TimeoutMs} ms", timeoutMs);
+            return null;
         }
 
         var stdout = _cliStdout != null ? await _cliStdout : "";
         var stderr = _cliStderr != null ? await _cliStderr : "";
-        var output = (stdout + stderr).Trim();
+        return (stdout + stderr).Trim();
+    }
+
+    /// <summary>
+    /// Logs what redis-cli SHUTDOWN printed (for example an auth error, or Redis
+    /// refusing to shut down because the save failed).
+    /// </summary>
+    private async Task LogCliResultAsync(Process? cli)
+    {
+        var output = await WaitForCliAsync(cli, 2000);
+        if (cli == null || output == null)
+            return;
+
         if (output.Length > 0)
             _logger?.LogWarning("redis-cli SHUTDOWN output (exit code {ExitCode}): {Output}", cli.ExitCode, output);
         else
@@ -412,6 +512,7 @@ public class RedisProcessManager : IDisposable
         _disposed = true;
 
         CleanupProcess();
+        _claim?.Dispose();
         _startLock.Dispose();
     }
 }

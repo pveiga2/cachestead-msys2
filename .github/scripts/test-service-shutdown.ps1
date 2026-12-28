@@ -1,7 +1,11 @@
 # Installs the packaged RedisService as a real Windows service and checks:
 # - it runs as its own virtual account (NT SERVICE\<name>), not LocalSystem;
 # - stopping the service makes Redis save, so a key survives a restart;
+# - Windows lets it stop before a shutdown, and waits long enough for it (the
+#   shutdown itself is not tried);
 # - if redis-server is killed, Windows restarts the service automatically;
+# - if RedisService.exe is killed, the Redis it leaves behind saves and makes
+#   room for the new one, so no key is lost;
 # - each start, clean stop and crash is in the Application event log
 #   (source "Redis", event IDs 1000, 1001 and 1002).
 # Uses a password (requirepass) so the shutdown path must authenticate.
@@ -50,6 +54,12 @@ try {
     Start-Service $service
     Wait-RedisReady
 
+    $state = sc.exe query $service | Out-String
+    if ($state -notmatch 'ACCEPTS_PRESHUTDOWN') { throw "The service doesn't stop before a Windows shutdown: $state" }
+    $wait = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\$service").PreshutdownTimeout
+    if ($wait -ne 75000) { throw "Windows should wait 75000 ms for the service at a shutdown, not: $wait" }
+    Write-Output 'Windows shutdown settings passed'
+
     $set = Invoke-Cli SET persist_key persist_value
     if ($set -ne 'OK') { throw "SET failed: $set" }
 
@@ -88,6 +98,26 @@ try {
     $value = Invoke-Cli GET persist_key
     if ($value -ne 'persist_value') { throw "Key lost after crash restart, got: '$value'" }
     Write-Output "Crash recovery test passed (restarted in $i s)"
+
+    # The same for RedisService.exe. Its Redis goes on; the key set now is only
+    # in that Redis's memory until it saves.
+    $before = $svc.ProcessId
+    Stop-Process -Id $before -Force
+    $set = Invoke-Cli SET leftover_key leftover_value
+    if ($set -ne 'OK') { throw "SET after killing RedisService.exe failed: $set" }
+    $recovered = $false
+    for ($i = 0; $i -lt 60; $i++) {
+        Start-Sleep -Seconds 1
+        $svc = Get-CimInstance Win32_Service -Filter "Name='$service'"
+        if ($svc.State -eq 'Running' -and $svc.ProcessId -ne $before -and (Get-CimInstance Win32_Process -Filter "Name='redis-server.exe' AND ParentProcessId=$($svc.ProcessId)") -and (Invoke-Cli PING) -eq 'PONG') {
+            $recovered = $true
+            break
+        }
+    }
+    if (-not $recovered) { throw 'Service did not come back after RedisService.exe was killed' }
+    $value = Invoke-Cli GET leftover_key
+    if ($value -ne 'leftover_value') { throw "Key lost after RedisService.exe was killed, got: '$value'" }
+    Write-Output "Left-over Redis test passed (restarted in $i s)"
 
     # Event Log: install registered the "Redis" source; the service account
     # wrote a start event for each of the 3 starts, a stop event for the
