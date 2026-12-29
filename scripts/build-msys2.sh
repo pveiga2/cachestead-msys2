@@ -7,6 +7,8 @@
 #
 # Usage: build-msys2.sh <version> <source .tar.gz> <work-dir> [<publish dir: RedisService.exe, RedisManager.exe>]
 # REDIS_SOURCE_COMMIT: the redis/redis commit of the source (for the exes' details).
+# REPO_COMMIT: the commit of this repository the build runs from, for the source
+#   link in INFO. Empty (a copy without git): the link goes to the repository.
 # REDIS_DIST: start of the package names, Redis-<version or release tag>-Windows-x64.
 # Leaves in <work-dir>:
 #   $REDIS_DIST-msys2/  and .zip
@@ -25,6 +27,17 @@ if [[ ! $source_commit =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 dist=${REDIS_DIST:?}
+# Where the source of this build is. The link in INFO names the commit, so it
+# leads to exactly this build's scripts and changes.
+project_url=https://github.com/pveiga2/redis-windows
+source_url=$project_url
+if [ -n "${REPO_COMMIT:-}" ]; then
+  if [[ ! $REPO_COMMIT =~ ^[0-9a-f]{40}$ ]]; then
+    echo "REPO_COMMIT must be a full commit of this repository (got '$REPO_COMMIT')" >&2
+    exit 1
+  fi
+  source_url=$project_url/tree/$REPO_COMMIT
+fi
 
 # Same messages, sort order and dates whatever the PC's language and time zone.
 export LC_ALL=C TZ=UTC
@@ -65,8 +78,20 @@ sed -i 's/\"\;/\"/' asciilogo.h
 # Startup banner: this fork's address (the build comes from here, not from
 # the original redis-windows project).
 echo '" Redis for Windows Project Home \n"' >> asciilogo.h
-echo '" https://github.com/pveiga2/redis-windows  \n\n";' >> asciilogo.h
+echo "\" $project_url  \\n\\n\";" >> asciilogo.h
 sed -i 's/all: \(.*\) module_tests$/all: \1/' Makefile
+
+# Source link in INFO (server section), after redis_build_id. Section 13 of the
+# AGPLv3, under which this project redistributes Redis: a modified version must
+# offer the people who use it over a network its source code. INFO is the
+# command any client uses to ask a server what it is.
+printf '            "source_code:%%s\\r\\n", "%s",\n' "$source_url" > source-link.txt
+sed -i '/^            "redis_build_id:%s/r source-link.txt' server.c
+rm source-link.txt
+if (( $(grep -c '^            "source_code:%s' server.c) != 1 )); then
+  echo "Could not add the source link to INFO in src/server.c" >&2
+  exit 1
+fi
 
 # preload-file (load a backup at startup) with "appendonly yes": Redis puts the
 # backup into its append-only folder, and first deletes the file that has that
@@ -152,7 +177,7 @@ BEGIN
       VALUE "ProductName", "Redis $redis_version for Windows (redis-windows fork build)"
       VALUE "ProductVersion", "$redis_version"
       VALUE "LegalCopyright", "Copyright (c) 2009-Present, Redis Ltd. Licensed under RSALv2, SSPLv1 or AGPLv3."
-      VALUE "Comments", "Not an official Redis Ltd release. Built with MSYS2 from the official Redis $redis_version source, github.com/redis/redis commit $source_commit: https://github.com/pveiga2/redis-windows"
+      VALUE "Comments", "Not an official Redis Ltd release. Built with MSYS2 from the official Redis $redis_version source, github.com/redis/redis commit $source_commit: $project_url"
     END
   END
   BLOCK "VarFileInfo"

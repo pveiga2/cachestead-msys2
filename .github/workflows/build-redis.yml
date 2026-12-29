@@ -176,7 +176,7 @@ jobs:
         run: |
           ./scripts/build-msys2.ps1 -Root "$env:RUNNER_TEMP\msys64" -Cache "$env:RUNNER_TEMP\toolchain-cache" `
             -Version $env:RELEASE_VERSION -Tarball "redis-$env:RELEASE_VERSION.tar.gz" -SourceCommit $env:REDIS_SOURCE_COMMIT `
-            -WorkDir . -PublishDir publish -Dist $env:REDIS_DIST
+            -RepoCommit $env:GITHUB_SHA -WorkDir . -PublishDir publish -Dist $env:REDIS_DIST
 
       - name: Set up the pinned Python
         run: |
@@ -205,6 +205,10 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Failed to set test key" }
             $value = .\${{ env.REDIS_DIST }}-msys2-with-Service\redis-cli.exe GET test_key
             if ($value -ne "test_value") { throw "Test failed" }
+            # The source link the AGPLv3 asks for (scripts/build-msys2.sh).
+            $link = "source_code:https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA"
+            $info = @(.\${{ env.REDIS_DIST }}-msys2-with-Service\redis-cli.exe INFO server | ForEach-Object { "$_".Trim() })
+            if ($info -notcontains $link) { throw "INFO doesn't have the line $link" }
           }
           finally {
             Stop-Process -Name "redis-server" -ErrorAction SilentlyContinue
@@ -513,7 +517,7 @@ jobs:
             ''
             '## Licenses and source code'
             ''
-            "The Redis programs are modified versions of Redis, redistributed under the AGPLv3 (Redis itself offers RSALv2, SSPLv1 or AGPLv3). ``RedisService.exe`` and ``RedisManager.exe`` are under the Apache License 2.0. The DLLs and other third-party parts have their own licenses. ``THIRD-PARTY-NOTICES.md`` in the zips lists each one and the changes made to Redis; the ``licenses`` folder has the full texts, and ``licenses/SOURCES.txt`` links the source code of each. The build scripts are in this repository at tag ``${{ env.RELEASE_TAG }}``. Redis is a registered trademark of Redis Ltd. Any rights therein are reserved to Redis Ltd."
+            "The Redis programs are modified versions of Redis, redistributed under the AGPLv3 (Redis itself offers RSALv2, SSPLv1 or AGPLv3). ``RedisService.exe`` and ``RedisManager.exe`` are under the Apache License 2.0. The DLLs and other third-party parts have their own licenses. ``THIRD-PARTY-NOTICES.md`` in the zips lists each one and the changes made to Redis; the ``licenses`` folder has the full texts, and ``licenses/SOURCES.txt`` links the source code of each. The build scripts are in this repository at tag ``${{ env.RELEASE_TAG }}``, and a running server names its source in ``INFO server``, line ``source_code``. Redis is a registered trademark of Redis Ltd. Any rights therein are reserved to Redis Ltd."
           ) | Out-File -FilePath release_body.txt
           if ('${{ needs.config-guide.result }}' -eq 'success') {
             "`nConfiguration guide: every redis.conf option checked against this build on Windows, in ``${{ env.REDIS_DIST }}-config-guide.zip``." | Out-File -Append -FilePath release_body.txt

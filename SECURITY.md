@@ -10,7 +10,7 @@ This policy is not a warranty or a support commitment. The builds are provided "
 
 | Problem in | Report to |
 |---|---|
-| Redis itself (the server, its commands, Lua, replication, persistence and so on) | Upstream Redis, following its [security policy](https://github.com/redis/redis/security/policy). This repository builds the official Redis source and does not change its logic. |
+| Redis itself (the server, its commands, Lua, replication, persistence and so on) | Upstream Redis, following its [security policy](https://github.com/redis/redis/security/policy). This repository builds the official Redis source with a few small changes, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md#redis-license-and-changes); if one of those is the cause, report it here. |
 | The Windows packaging: `RedisService.exe`, `RedisManager.exe`, the shipped `redis.conf`, the build scripts, the release workflow or the published files | This repository, as described below. |
 
 If you are not sure which one it is, report it here.

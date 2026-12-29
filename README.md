@@ -573,7 +573,7 @@ It also stands on the work of:
 | The `msys-*.dll` files, the .NET runtime inside `RedisService.exe`, and the libraries inside the Redis programs | Their own licenses |
 | The option descriptions in `docs/config` | Redis's, as they are quoted from its `redis.conf` |
 
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has the details: each component, its license, what this project changes in Redis, and where the source code is. The zips carry the full license texts in their `licenses` folder.
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has the details: each component, its license, what this project changes in Redis, and where the source code is. The zips carry the full license texts in their `licenses` folder. A running server links the source it was built from: `redis-cli INFO server`, line `source_code` (from the first release after 8.12.2-r2).
 
 ## Disclaimer
 

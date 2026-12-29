@@ -22,12 +22,15 @@ Redis 8 is offered by Redis Ltd under a choice of three licenses. This project r
 **The Redis programs here are modified versions, not the ones Redis Ltd publishes** (changed since December 2026). `scripts/build-msys2.sh` makes every change and is the complete list:
 
 - the startup banner names this project;
+- `src/server.c`: `INFO server` has one more line, `source_code`, with a link to the source of the build (see below);
 - `src/aof.c`: `preload-file` compares files instead of the text of their paths, so it can't delete the server's own append-only files;
 - the Windows version details, the application manifest and the icon are added to the programs;
 - the Makefile leaves out the module tests, and the Redis 8 modules (JSON, search, time series, probabilistic types) are not built;
 - `redis.conf` and `sentinel.conf` set `maxclients 2000`, and `redis.conf` uses a relative `pidfile` and loads no modules.
 
 No other Redis source code is changed. **Source code:** the exact Redis commit is in `toolchain/source.lock`, `licenses/SOURCES.txt` and the version details of each program, from <https://github.com/redis/redis>. The scripts that change and build it are in <https://github.com/pveiga2/redis-windows>, at the tag of the release.
+
+**Source code for people who use a server over a network** (section 13 of the AGPLv3): a running server gives the link to its own source in the `source_code` line of `INFO server` (`redis-cli INFO server`), from the first release after 8.12.2-r2. The link names the exact commit of this repository. If you change the programs yourself and let others use them over a network, that section asks you to offer them your version's source: put your own link there (`project_url` in `scripts/build-msys2.sh`).
 
 ## MSYS2, GCC and OpenSSL DLLs
 
