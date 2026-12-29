@@ -233,7 +233,7 @@ foreach ($exe in $exes) {
         if (($flags -band 0x60) -ne 0) { $failures += "$($exe.Name): ASLR is on ($(Format-Flags $flags)), which breaks MSYS2's fork() (BGSAVE)" }
     } elseif ($exe.Name -eq 'CachesteadService.exe') {
         $expect = [ordered]@{
-            FileDescription = 'Redis Windows service'; FileVersion = "$toolsVersion.0"; ProductVersion = $toolsVersion
+            FileDescription = 'Cachestead service'; FileVersion = "$toolsVersion.0"; ProductVersion = $toolsVersion
             ProductName = $toolsProduct; FileVersionNumber = "$toolsVersion.0"
         }
         foreach ($bit in 0x20, 0x40, 0x100, 0x4000) {
