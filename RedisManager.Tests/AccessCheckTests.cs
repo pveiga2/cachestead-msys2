@@ -26,14 +26,14 @@ public class AccessCheckTests : IDisposable
         Directory.CreateDirectory(_temp.File("program"));
         Directory.CreateDirectory(_temp.File("data"));
         Directory.CreateDirectory(_temp.File("logs"));
-        foreach (var name in new[] { "RedisService.exe", "redis-server.exe", "msys-2.0.dll", "readme.txt" })
+        foreach (var name in new[] { "CachesteadService.exe", "redis-server.exe", "msys-2.0.dll", "readme.txt" })
             _temp.Write(Path.Combine("program", name), "");
         _temp.Write("redis.conf", "port 6379\n");
         _permissions.Set(_temp.Path, Allow(Administrators, FullControl));
         return new ServiceFiles
         {
             ProgramFolder = _temp.File("program"),
-            ServiceExe = _temp.File(Path.Combine("program", "RedisService.exe")),
+            ServiceExe = _temp.File(Path.Combine("program", "CachesteadService.exe")),
             ConfigFile = _temp.File("redis.conf"),
             DataFolder = _temp.File("data"),
             LogFolder = _temp.File("logs"),

@@ -74,13 +74,13 @@ jobs:
           if ($env:PUBLISH_RELEASE -eq 'true') {
             $release = ./scripts/release-tag.ps1 -Version $version -Repo $env:GITHUB_REPOSITORY
             $name = $release.Tag
-            Write-Host "Release $name, RedisService.exe and RedisManager.exe $($release.ToolsVersion), previous release $($release.PreviousTag)"
+            Write-Host "Release $name, CachesteadService.exe and CachesteadManager.exe $($release.ToolsVersion), previous release $($release.PreviousTag)"
             Add-Content -Path $env:GITHUB_OUTPUT -Value "release_tag=$name"
             Add-Content -Path $env:GITHUB_OUTPUT -Value "release_number=$($release.Number)"
             Add-Content -Path $env:GITHUB_OUTPUT -Value "tools_version=$($release.ToolsVersion)"
             Add-Content -Path $env:GITHUB_OUTPUT -Value "previous_tag=$($release.PreviousTag)"
           }
-          Add-Content -Path $env:GITHUB_ENV -Value "REDIS_DIST=Redis-$name-Windows-x64"
+          Add-Content -Path $env:GITHUB_ENV -Value "REDIS_DIST=Cachestead-$name-Windows-x64"
 
           # Official source: the github.com/redis/redis commit pinned in
           # toolchain/source.lock, fetched with the pinned MinGit after checking
@@ -124,12 +124,12 @@ jobs:
           global-json-file: global.json
 
       # A failing test stops everything: all other jobs need this one.
-      - name: Test RedisManager
+      - name: Test CachesteadManager
         run: |
           dotnet test RedisManager.Tests/RedisManager.Tests.csproj -c Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Publish RedisService.exe and RedisManager.exe
+      - name: Publish CachesteadService.exe and CachesteadManager.exe
         run: |
           dotnet --version
           # RedisVersion: the Redis they ship with. Their own version is in
@@ -139,7 +139,7 @@ jobs:
           dotnet publish RedisManager/RedisManager.csproj -c Release -o publish -p:RedisVersion=$env:RELEASE_VERSION
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Upload source, RedisService.exe and RedisManager.exe
+      - name: Upload source, CachesteadService.exe and CachesteadManager.exe
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: redis-source
@@ -242,7 +242,7 @@ jobs:
         run: |
           # SHA-256 of both zips and of every exe and dll inside them (the
           # with-Service folder holds all of them; the plain zip has the same
-          # files minus RedisService.exe and RedisManager.exe).
+          # files minus CachesteadService.exe and CachesteadManager.exe).
           function Get-Sha256([string]$path) { (Get-FileHash $path -Algorithm SHA256).Hash.ToLower() }
           $lines = @('| File | SHA-256 |', '|------|---------|')
           foreach ($zip in "${{ env.REDIS_DIST }}-msys2.zip", "${{ env.REDIS_DIST }}-msys2-with-Service.zip") {
@@ -486,9 +486,9 @@ jobs:
           $toolsVersion = '${{ needs.prepare.outputs.tools_version }}'
           $previousTag = '${{ needs.prepare.outputs.previous_tag }}'
           @(
-            "Redis ${{ env.RELEASE_VERSION }} for Windows x64, built with MSYS2 from the official Redis source on GitHub."
+            "Cachestead for Windows x64. Portions of Cachestead are derived from Redis&reg; Open Source version ${{ env.RELEASE_VERSION }}: the official source from GitHub with a few small changes, built with MSYS2. [Why the name?](https://github.com/${{ github.repository }}#readme) Up to release 8.12.2-r2 this project was called redis-windows, and ``CachesteadService.exe`` and ``CachesteadManager.exe`` were ``RedisService.exe`` and ``RedisManager.exe``."
             ''
-            "**Two versions:** the Redis programs are version **${{ env.RELEASE_VERSION }}**, the official Redis version; ``RedisService.exe`` and ``RedisManager.exe`` are this project's own programs and have their own version, **$toolsVersion**. The ``r${{ needs.prepare.outputs.release_number }}`` in the release name counts our releases of Redis ${{ env.RELEASE_VERSION }}: a higher number is newer. (Up to release 8.12.2 our programs carried the Redis version; $toolsVersion is newer than those.)"
+            "**Two versions:** the Redis programs are version **${{ env.RELEASE_VERSION }}**, the official Redis version; ``CachesteadService.exe`` and ``CachesteadManager.exe`` are this project's own programs and have their own version, **$toolsVersion**. The ``r${{ needs.prepare.outputs.release_number }}`` in the release name counts our releases of Redis ${{ env.RELEASE_VERSION }}: a higher number is newer. (Up to release 8.12.2 our programs carried the Redis version; $toolsVersion is newer than those.)"
             ''
             if ($previousTag) {
               "Changes in this project since the previous release, ${previousTag}: [list of commits](https://github.com/${{ github.repository }}/compare/$previousTag...${{ env.RELEASE_TAG }})."
@@ -504,9 +504,9 @@ jobs:
             '- Compiler flags: -O2 without LTO, TLS enabled. Redis core only (no bundled modules).'
             '- Built and tested on a GitHub-hosted Windows runner, with every action pinned to a commit and no build caches.'
             '- Toolchain: every MSYS2 package, Python and the Linux reference image are pinned with SHA-256 in `toolchain/toolchain.lock`, the .NET SDK in `global.json` and NuGet packages in `packages.lock.json` of the tagged commit. `scripts/build-local.ps1` builds with the same versions on any Windows PC.'
-            '- `RedisService.exe` (with-Service zip) runs Redis as a Windows service under a low-privilege account, saves on stop, restarts Redis after a crash.'
-            '- `RedisManager.exe` (with-Service zip) lists the Redis services on a PC and starts, stops, adds and removes them in a window.'
-            '- Self-contained: needs 64-bit Windows 10 or Windows Server 2016 or later and nothing else (no Visual C++ Redistributable, no .NET runtime, no MSYS2). The Redis programs use only the DLLs in the zip and Windows system DLLs; `RedisService.exe` has the .NET runtime built in; `RedisManager.exe` uses the .NET Framework 4.6.2 or later that is part of Windows.'
+            '- `CachesteadService.exe` (with-Service zip) runs Redis as a Windows service under a low-privilege account, saves on stop, restarts Redis after a crash.'
+            '- `CachesteadManager.exe` (with-Service zip) lists the Redis services on a PC and starts, stops, adds and removes them in a window.'
+            '- Self-contained: needs 64-bit Windows 10 or Windows Server 2016 or later and nothing else (no Visual C++ Redistributable, no .NET runtime, no MSYS2). The Redis programs use only the DLLs in the zip and Windows system DLLs; `CachesteadService.exe` has the .NET runtime built in; `CachesteadManager.exe` uses the .NET Framework 4.6.2 or later that is part of Windows.'
             '- CI checks before publishing (they passed on the build runner; they are not a promise about your environment): SET/GET, 2,000 concurrent clients, service stop saves data, crash restart, delayed start and log files, BGSAVE and periodic saves under the service, Event Log entries, and every exe''s version details, DEP flag and manifest.'
             ''
             '## Known limits'
@@ -517,7 +517,7 @@ jobs:
             ''
             '## Licenses and source code'
             ''
-            "The Redis programs are modified versions of Redis, redistributed under the AGPLv3 (Redis itself offers RSALv2, SSPLv1 or AGPLv3). ``RedisService.exe`` and ``RedisManager.exe`` are under the Apache License 2.0. The DLLs and other third-party parts have their own licenses. ``THIRD-PARTY-NOTICES.md`` in the zips lists each one and the changes made to Redis; the ``licenses`` folder has the full texts, and ``licenses/SOURCES.txt`` links the source code of each. The build scripts are in this repository at tag ``${{ env.RELEASE_TAG }}``, and a running server names its source in ``INFO server``, line ``source_code``. Redis is a registered trademark of Redis Ltd. Any rights therein are reserved to Redis Ltd."
+            "The Redis programs are modified versions of Redis, redistributed under the AGPLv3 (Redis itself offers RSALv2, SSPLv1 or AGPLv3). ``CachesteadService.exe`` and ``CachesteadManager.exe`` are under the Apache License 2.0. The DLLs and other third-party parts have their own licenses. ``THIRD-PARTY-NOTICES.md`` in the zips lists each one and the changes made to Redis; the ``licenses`` folder has the full texts, and ``licenses/SOURCES.txt`` links the source code of each. The build scripts are in this repository at tag ``${{ env.RELEASE_TAG }}``, and a running server names its source in ``INFO server``, line ``source_code``. Redis is a registered trademark of Redis Ltd. Any rights therein are reserved to Redis Ltd."
           ) | Out-File -FilePath release_body.txt
           if ('${{ needs.config-guide.result }}' -eq 'success') {
             "`nConfiguration guide: every redis.conf option checked against this build on Windows, in ``${{ env.REDIS_DIST }}-config-guide.zip``." | Out-File -Append -FilePath release_body.txt
@@ -552,7 +552,7 @@ jobs:
           overwrite_files: false
           fail_on_unmatched_files: true
           token: ${{ secrets.GITHUB_TOKEN }}
-          name: Redis ${{ env.RELEASE_VERSION }} for Windows, r${{ needs.prepare.outputs.release_number }}
+          name: Cachestead ${{ env.RELEASE_TAG }}
           tag_name: ${{ env.RELEASE_TAG }}
           target_commitish: ${{ steps.guide.outputs.sha }}
           body_path: release_body.txt

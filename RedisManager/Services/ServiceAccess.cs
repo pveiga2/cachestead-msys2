@@ -5,7 +5,7 @@ namespace RedisManager.Services;
 /// <summary>
 /// Whether a service's Windows account can use its program, config, data and
 /// log files, and the one-click fix. The rules are in AccessCheck, which
-/// RedisService.exe install uses too.
+/// CachesteadService.exe install uses too.
 /// </summary>
 internal static class ServiceAccess
 {
@@ -83,6 +83,6 @@ internal static class ServiceAccess
         if (report == null || !report.HasProblems)
             return "";
         return "\r\n\r\n" + string.Join("\r\n", report.Problems.Select(i => Explain(i, report.Account)))
-            + (report.Problems.Any(i => i.CanFix) ? "\r\n\r\nTo fix this, select the service and click Access... in Redis Manager." : "");
+            + (report.Problems.Any(i => i.CanFix) ? "\r\n\r\nTo fix this, select the service and click Access... in Cachestead Manager." : "");
     }
 }

@@ -68,7 +68,7 @@ internal sealed class BackupListForm : Form
         if (empty)
         {
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.Controls.Add(new Banner("No backups yet. Redis Manager makes one each time you save settings.", Banner.Style.Info) { Margin = new Padding(0, Theme.S(8), 0, 0) }, 0, 2);
+            layout.Controls.Add(new Banner("No backups yet. Cachestead Manager makes one each time you save settings.", Banner.Style.Info) { Margin = new Padding(0, Theme.S(8), 0, 0) }, 0, 2);
         }
 
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, Theme.S(12), 0, 0) };

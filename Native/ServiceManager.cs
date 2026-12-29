@@ -393,7 +393,7 @@ public static class ServiceManager
 
         // A stop sent while the service is still starting can get lost: Windows
         // accepts it, .NET's service code ignores it, and Windows then refuses
-        // every further stop (RedisService.exe before 1.0.0; see
+        // every further stop (CachesteadService.exe before 1.0.0; see
         // RedisServiceLifetime). So let the start finish first (up to 60 s).
         for (int i = 0; i < 300; i++)
         {

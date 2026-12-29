@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<!-- Unit tests for RedisManager.exe: dotnet test RedisManager.Tests
-	     RedisManager.exe targets .NET Framework 4.6.2 (Windows only), so the tests
+	<!-- Unit tests for CachesteadManager.exe: dotnet test RedisManager.Tests
+	     CachesteadManager.exe targets .NET Framework 4.6.2 (Windows only), so the tests
 	     compile its Windows-independent source files again, for .NET 10, and run
 	     on any machine (Windows, Linux) in a few seconds. Nothing here touches the
 	     services or files of the PC: tests work in temporary folders and use a fake
@@ -50,7 +50,7 @@
 		<Compile Include="..\RedisManager\Services\SavePlan.cs" Link="Linked\SavePlan.cs" />
 		<Compile Include="..\RedisManager\Services\ServiceAccess.cs" Link="Linked\ServiceAccess.cs" />
 		<Compile Include="..\RedisManager\Services\SettingsReview.cs" Link="Linked\SettingsReview.cs" />
-		<!-- RedisService.exe's redis.conf reader: it must read what the editor writes. -->
+		<!-- CachesteadService.exe's redis.conf reader: it must read what the editor writes. -->
 		<Compile Include="..\Service\RedisConnectionSettings.cs" Link="Linked\RedisConnectionSettings.cs" />
 		<!-- The folder permission check of both programs. -->
 		<Compile Include="..\Native\AccessCheck.cs" Link="Linked\AccessCheck.cs" />

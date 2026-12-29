@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <!-- Application manifest for every exe this repository builds (the Redis
-       programs through scripts/build-msys2.sh, RedisService.exe through
+       programs through scripts/build-msys2.sh, CachesteadService.exe through
        RedisService.csproj). -->
   <!-- Never ask for elevation: run with the rights of whoever starts it. -->
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">

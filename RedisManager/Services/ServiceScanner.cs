@@ -171,7 +171,7 @@ internal static class ServiceScanner
         var exeName = Path.GetFileName(exe);
         string? workingFolder = exeFolder;
 
-        if (exeName.Equals("RedisService.exe", StringComparison.OrdinalIgnoreCase))
+        if (RedisServiceInfo.IsServiceProgram(exeName))
         {
             info.Kind = ServiceKind.RedisService;
             info.ProgramFolder = exeFolder;

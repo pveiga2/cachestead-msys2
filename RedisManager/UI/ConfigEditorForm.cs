@@ -293,7 +293,7 @@ internal sealed class ConfigEditorForm : Form
         page.Full(_thisPc);
         page.HelpText("Only programs on this PC, such as a website on this server, can connect.", underInput: false, indent: 20);
         page.Full(_network);
-        page.HelpText("Redis also listens on the addresses ticked below, so other computers can reach it. Needs a password, and Windows Firewall must allow the port; Redis Manager does not change the firewall.", underInput: false, indent: 20);
+        page.HelpText("Redis also listens on the addresses ticked below, so other computers can reach it. Needs a password, and Windows Firewall must allow the port; Cachestead Manager does not change the firewall.", underInput: false, indent: 20);
         _addresses.Height = Theme.S(86);
         _addresses.Dock = DockStyle.Fill;
         _addresses.Margin = new Padding(Theme.S(23), 0, Theme.S(3), Theme.S(10));
@@ -824,7 +824,7 @@ internal sealed class ConfigEditorForm : Form
         var problem = restoredFile.Problems() is { Count: > 0 } lines
             ? "This backup has lines with quotes Redis can't read, so Redis would not start with it: " + string.Join("; ", lines) + "."
             : !_original.AppendOnly && RedisSettings.Read(restoredFile).AppendOnly && plan.SeedAppendOnly == null
-                ? "It turns on the change log, and the data folder of this service is unknown, so Redis Manager can't start the log from the saved data. Redis would start empty."
+                ? "It turns on the change log, and the data folder of this service is unknown, so Cachestead Manager can't start the log from the saved data. Redis would start empty."
                 : null;
         if (problem != null)
         {

@@ -1,33 +1,33 @@
 <#
 .SYNOPSIS
   Checks the packaged executables: Windows version details, exploit
-  protection flags, application manifest, RedisService.exe's version output
-  and RedisManager.exe's build details.
+  protection flags, application manifest, CachesteadService.exe's version output
+  and CachesteadManager.exe's build details.
 
 .DESCRIPTION
   - Version details (Properties > Details): every Redis exe carries the
     version resource scripts/build-msys2.sh links in (the Redis version as
     file and product version, product name, Redis's copyright line, English
-    (United States)); RedisService.exe and RedisManager.exe their own version
+    (United States)); CachesteadService.exe and CachesteadManager.exe their own version
     (WindowsToolsVersion in Directory.Build.props) and a product name that says
     which Redis they ship with.
   - Exploit protection flags in the PE header: the Redis exes are marked
     DEP-compatible and are NOT ASLR (MSYS2's fork() emulation, used by BGSAVE,
-    needs the exe at the same address in parent and child); RedisService.exe
-    has ASLR (high entropy), DEP and Control Flow Guard; RedisManager.exe
+    needs the exe at the same address in parent and child); CachesteadService.exe
+    has ASLR (high entropy), DEP and Control Flow Guard; CachesteadManager.exe
     (.NET Framework, no native code, so no Control Flow Guard) ASLR (high
     entropy) and DEP.
   - Every exe embeds app.manifest (asInvoker, Windows 10+, longPathAware)
-    and the icon assets/redis-windows.ico; RedisManager.exe its own
+    and the icon assets/cachestead.ico; CachesteadManager.exe its own
     RedisManager\app.manifest, the same but requireAdministrator.
-  - "RedisService.exe --version" prints its own version, the Redis version, a
-    40-character commit and the SHA-256 of toolchain/toolchain.lock; RedisManager.exe
+  - "CachesteadService.exe --version" prints its own version, the Redis version, a
+    40-character commit and the SHA-256 of toolchain/toolchain.lock; CachesteadManager.exe
     (a window program, so read from its metadata) records the same.
   The DLLs are MSYS2's and OpenSSL's own files and are left as they are.
   Prints a table and fails on any mismatch.
 
 .EXAMPLE
-  .\scripts\check-exes.ps1 -Dist .\Redis-8.12.2-Windows-x64-msys2-with-Service -Version 8.12.2
+  .\scripts\check-exes.ps1 -Dist .\Cachestead-8.12.2-Windows-x64-msys2-with-Service -Version 8.12.2
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Dist,
@@ -130,9 +130,9 @@ public static class Icons {
 '@
 }
 
-# The images in assets/redis-windows.ico, as Base64 (an exe stores each one
+# The images in assets/cachestead.ico, as Base64 (an exe stores each one
 # byte for byte as an RT_ICON resource).
-$icoPath = Join-Path $PSScriptRoot '..\assets\redis-windows.ico'
+$icoPath = Join-Path $PSScriptRoot '..\assets\cachestead.ico'
 $ico = [IO.File]::ReadAllBytes($icoPath)
 $icoImages = @()
 for ($i = 0; $i -lt [BitConverter]::ToUInt16($ico, 4); $i++) {
@@ -174,11 +174,11 @@ function Get-Translation([string]$path) {
     }
 }
 
-$product = "Redis $Version for Windows (redis-windows fork build)"
-# RedisService.exe and RedisManager.exe have their own version, not Redis's.
+$product = "Cachestead (derived from Redis Open Source $Version)"
+# CachesteadService.exe and CachesteadManager.exe have their own version, not Redis's.
 $toolsVersion = "$(([xml](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\Directory.Build.props'))).Project.PropertyGroup.WindowsToolsVersion)".Trim()
 if ($toolsVersion -notmatch '^\d+\.\d+\.\d+$') { throw "WindowsToolsVersion in Directory.Build.props is '$toolsVersion', not a version like 1.0.0" }
-$toolsProduct = "Redis for Windows tools (shipped with Redis $Version)"
+$toolsProduct = "Cachestead tools (shipped with Redis $Version)"
 $redisExes = [ordered]@{
     'redis-server.exe'    = @{ Description = 'Redis server'; Original = 'redis-server.exe' }
     'redis-sentinel.exe'  = @{ Description = 'Redis server'; Original = 'redis-server.exe' }
@@ -196,7 +196,7 @@ foreach ($exe in $exes) {
     $translation = Get-Translation $exe.FullName
     $flags = Get-DllCharacteristics $exe.FullName
     $manifest = Get-Manifest $exe.FullName
-    # Icon: every image of assets/redis-windows.ico, in one icon group.
+    # Icon: every image of assets/cachestead.ico, in one icon group.
     $groups = [ExeCheck.Icons]::Resources($exe.FullName, 14)
     $images = @([ExeCheck.Icons]::Resources($exe.FullName, 3) | ForEach-Object { [Convert]::ToBase64String($_) })
     $missing = @($icoImages | Where-Object { $images -notcontains $_ }).Count
@@ -204,17 +204,17 @@ foreach ($exe in $exes) {
         File = $exe.Name; Description = $info.FileDescription; FileVersion = $info.FileVersion
         ProductVersion = $info.ProductVersion; Product = $info.ProductName; Language = $translation
         Original = $info.OriginalFilename; Copyright = $info.LegalCopyright; Protection = (Format-Flags $flags)
-        Icon = $(if ($missing -eq 0) { 'redis-windows.ico' } else { 'missing' })
+        Icon = $(if ($missing -eq 0) { 'cachestead.ico' } else { 'missing' })
         Manifest = $(if ($manifest -match 'longPathAware') { 'app.manifest' } elseif ($manifest) { 'other' } else { 'none' })
     }
 
     if ($groups.Count -ne 1 -or $missing -gt 0) {
-        $failures += "$($exe.Name): $($groups.Count) icon groups, $missing of the $($icoImages.Count) images of redis-windows.ico missing"
+        $failures += "$($exe.Name): $($groups.Count) icon groups, $missing of the $($icoImages.Count) images of cachestead.ico missing"
     }
 
-    # Manifest: ours, not MSYS2's or .NET's default one. RedisManager.exe
+    # Manifest: ours, not MSYS2's or .NET's default one. CachesteadManager.exe
     # installs and controls services, so it asks for administrator rights.
-    $level = if ($exe.Name -eq 'RedisManager.exe') { 'level="requireAdministrator"' } else { 'level="asInvoker"' }
+    $level = if ($exe.Name -eq 'CachesteadManager.exe') { 'level="requireAdministrator"' } else { 'level="asInvoker"' }
     foreach ($needle in $level, '{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}', '<ws2:longPathAware>true</ws2:longPathAware>') {
         if (-not $manifest.Contains($needle)) { $failures += "$($exe.Name): embedded manifest lacks $needle" }
     }
@@ -231,7 +231,7 @@ foreach ($exe in $exes) {
         # DEP marked; ASLR must stay off for MSYS2's fork() emulation.
         if (($flags -band 0x100) -eq 0) { $failures += "$($exe.Name): not marked DEP-compatible (NX)" }
         if (($flags -band 0x60) -ne 0) { $failures += "$($exe.Name): ASLR is on ($(Format-Flags $flags)), which breaks MSYS2's fork() (BGSAVE)" }
-    } elseif ($exe.Name -eq 'RedisService.exe') {
+    } elseif ($exe.Name -eq 'CachesteadService.exe') {
         $expect = [ordered]@{
             FileDescription = 'Redis Windows service'; FileVersion = "$toolsVersion.0"; ProductVersion = $toolsVersion
             ProductName = $toolsProduct; FileVersionNumber = "$toolsVersion.0"
@@ -248,15 +248,15 @@ foreach ($exe in $exes) {
         $versionText = (& $exe.FullName --version 2>&1 | ForEach-Object { "$_" } | Out-String)
         $ErrorActionPreference = 'Stop'
         Write-Host $versionText
-        if ($versionText -notmatch "(?m)^RedisService $([regex]::Escape($toolsVersion))\s*$") { $failures += "RedisService.exe --version: no 'RedisService $toolsVersion'" }
-        if ($versionText -notmatch "(?m)^Shipped with:\s+Redis $([regex]::Escape($Version))\s*$") { $failures += "RedisService.exe --version: no 'Shipped with: Redis $Version'" }
-        if ($versionText -notmatch "(?m)^redis-server:\s+Redis server v=$([regex]::Escape($Version)) ") { $failures += "RedisService.exe --version: redis-server.exe does not report $Version" }
-        if ($versionText -notmatch '(?m)^Build commit:\s+([0-9a-f]{40})\s*$') { $failures += 'RedisService.exe --version: no 40-character build commit' }
-        elseif ($env:GITHUB_SHA -and $Matches[1] -ne $env:GITHUB_SHA) { $failures += "RedisService.exe --version: build commit $($Matches[1]), expected GITHUB_SHA $env:GITHUB_SHA" }
-        if ($versionText -notmatch "(?m)^Toolchain lock:\s+sha256 $lockHash\s*$") { $failures += "RedisService.exe --version: toolchain lock hash is not $lockHash" }
-    } elseif ($exe.Name -eq 'RedisManager.exe') {
+        if ($versionText -notmatch "(?m)^CachesteadService $([regex]::Escape($toolsVersion))\s*$") { $failures += "CachesteadService.exe --version: no 'CachesteadService $toolsVersion'" }
+        if ($versionText -notmatch "(?m)^Shipped with:\s+Redis $([regex]::Escape($Version))\s*$") { $failures += "CachesteadService.exe --version: no 'Shipped with: Redis $Version'" }
+        if ($versionText -notmatch "(?m)^redis-server:\s+Redis server v=$([regex]::Escape($Version)) ") { $failures += "CachesteadService.exe --version: redis-server.exe does not report $Version" }
+        if ($versionText -notmatch '(?m)^Build commit:\s+([0-9a-f]{40})\s*$') { $failures += 'CachesteadService.exe --version: no 40-character build commit' }
+        elseif ($env:GITHUB_SHA -and $Matches[1] -ne $env:GITHUB_SHA) { $failures += "CachesteadService.exe --version: build commit $($Matches[1]), expected GITHUB_SHA $env:GITHUB_SHA" }
+        if ($versionText -notmatch "(?m)^Toolchain lock:\s+sha256 $lockHash\s*$") { $failures += "CachesteadService.exe --version: toolchain lock hash is not $lockHash" }
+    } elseif ($exe.Name -eq 'CachesteadManager.exe') {
         $expect = [ordered]@{
-            FileDescription = 'Redis service manager'; OriginalFilename = 'RedisManager.exe'; FileVersion = "$toolsVersion.0"
+            FileDescription = 'Cachestead Manager'; OriginalFilename = 'CachesteadManager.exe'; FileVersion = "$toolsVersion.0"
             ProductVersion = $toolsVersion; ProductName = $toolsProduct; FileVersionNumber = "$toolsVersion.0"
         }
         # .NET Framework code is IL only: Control Flow Guard does not apply.
@@ -279,11 +279,11 @@ foreach ($exe in $exes) {
                 if ($value -match '^[0-9a-f.]+$') { $metadata[$m.Groups[1].Value] = $value }
             }
         }
-        Write-Host "RedisManager.exe build details: Redis $($metadata['RedisVersion']), commit $($metadata['BuildCommit']), toolchain lock $($metadata['ToolchainLockSha256'])"
-        if ($metadata['RedisVersion'] -ne $Version) { $failures += "RedisManager.exe: Redis version is '$($metadata['RedisVersion'])', expected $Version" }
-        if ($metadata['BuildCommit'] -notmatch '^[0-9a-f]{40}$') { $failures += 'RedisManager.exe: no 40-character build commit' }
-        elseif ($env:GITHUB_SHA -and $metadata['BuildCommit'] -ne $env:GITHUB_SHA) { $failures += "RedisManager.exe: build commit $($metadata['BuildCommit']), expected GITHUB_SHA $env:GITHUB_SHA" }
-        if ($metadata['ToolchainLockSha256'] -ne $lockHash) { $failures += "RedisManager.exe: toolchain lock hash is not $lockHash" }
+        Write-Host "CachesteadManager.exe build details: Redis $($metadata['RedisVersion']), commit $($metadata['BuildCommit']), toolchain lock $($metadata['ToolchainLockSha256'])"
+        if ($metadata['RedisVersion'] -ne $Version) { $failures += "CachesteadManager.exe: Redis version is '$($metadata['RedisVersion'])', expected $Version" }
+        if ($metadata['BuildCommit'] -notmatch '^[0-9a-f]{40}$') { $failures += 'CachesteadManager.exe: no 40-character build commit' }
+        elseif ($env:GITHUB_SHA -and $metadata['BuildCommit'] -ne $env:GITHUB_SHA) { $failures += "CachesteadManager.exe: build commit $($metadata['BuildCommit']), expected GITHUB_SHA $env:GITHUB_SHA" }
+        if ($metadata['ToolchainLockSha256'] -ne $lockHash) { $failures += "CachesteadManager.exe: toolchain lock hash is not $lockHash" }
     } else {
         $failures += "$($exe.Name): unexpected exe, no version details defined for it"
         continue

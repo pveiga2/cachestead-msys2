@@ -1,6 +1,6 @@
 # Third-party notices
 
-This repository's own files (build scripts, `RedisService`, `RedisManager`, documentation) are under the [Apache License 2.0](LICENSE). They started as a fork of [redis-windows](https://github.com/redis-windows/redis-windows), which is under the same license; see [NOTICE](NOTICE).
+This repository's own files (build scripts, `CachesteadService`, `CachesteadManager`, documentation) are under the [Apache License 2.0](LICENSE). They started as a fork of [redis-windows](https://github.com/redis-windows/redis-windows), which is under the same license; see [NOTICE](NOTICE).
 
 **The Apache License does not cover the third-party programs and libraries in the release zips.** Those keep their own licenses, listed here. The zips carry the license texts in the `licenses` folder, copied at build time from the exact versions that were built (`scripts/collect-licenses.sh`). `licenses/SOURCES.txt` lists those versions and where their source code is.
 
@@ -11,9 +11,9 @@ This repository's own files (build scripts, `RedisService`, `RedisManager`, docu
 | [MSYS2 runtime](https://github.com/msys2/msys2-runtime), based on [Cygwin](https://cygwin.com) and newlib | `msys-2.0.dll` | LGPL 3.0 or later with Cygwin's linking exception; newlib parts under BSD-style licenses | `licenses/msys2-runtime/` |
 | [OpenSSL](https://openssl-library.org) | `msys-crypto-*.dll`, `msys-ssl-*.dll` | Apache License 2.0 | `licenses/openssl/` |
 | [GCC](https://gcc.gnu.org) runtime libraries | `msys-gcc_s-seh-1.dll`, `msys-stdc++-6.dll` | GPL 3.0 or later with the GCC Runtime Library Exception 3.1 | `licenses/gcc/` |
-| [.NET](https://github.com/dotnet/dotnet) runtime and Microsoft.Extensions libraries | inside `RedisService.exe` | MIT, plus the notices of its own third-party code | `licenses/dotnet/` (only in the `with-Service` zip) |
+| [.NET](https://github.com/dotnet/dotnet) runtime and Microsoft.Extensions libraries | inside `CachesteadService.exe` | MIT, plus the notices of its own third-party code | `licenses/dotnet/` (only in the `with-Service` zip) |
 
-`RedisManager.exe` contains only this project's code; it uses the .NET Framework that is part of Windows.
+`CachesteadManager.exe` contains only this project's code; it uses the .NET Framework that is part of Windows.
 
 ## Redis: license and changes
 
@@ -28,7 +28,7 @@ Redis 8 is offered by Redis Ltd under a choice of three licenses. This project r
 - the Makefile leaves out the module tests, and the Redis 8 modules (JSON, search, time series, probabilistic types) are not built;
 - `redis.conf` and `sentinel.conf` set `maxclients 2000`, and `redis.conf` uses a relative `pidfile` and loads no modules.
 
-No other Redis source code is changed. **Source code:** the exact Redis commit is in `toolchain/source.lock`, `licenses/SOURCES.txt` and the version details of each program, from <https://github.com/redis/redis>. The scripts that change and build it are in <https://github.com/pveiga2/redis-windows>, at the tag of the release.
+No other Redis source code is changed. **Source code:** the exact Redis commit is in `toolchain/source.lock`, `licenses/SOURCES.txt` and the version details of each program, from <https://github.com/redis/redis>. The scripts that change and build it are in <https://github.com/pveiga2/cachestead>, at the tag of the release.
 
 **Source code for people who use a server over a network** (section 13 of the AGPLv3): a running server gives the link to its own source in the `source_code` line of `INFO server` (`redis-cli INFO server`), from the first release after 8.12.2-r2. The link names the exact commit of this repository. If you change the programs yourself and let others use them over a network, that section asks you to offer them your version's source: put your own link there (`project_url` in `scripts/build-msys2.sh`).
 
@@ -42,7 +42,7 @@ The option descriptions and configuration excerpts in `docs/config` are quoted f
 
 ## Trademarks
 
-Redis is a registered trademark of Redis Ltd. Any rights therein are reserved to Redis Ltd. The name is used here only to say what these programs are built from. This project is not affiliated with, endorsed by, or sponsored by Redis Ltd, and does not use the Redis logo. Windows is a trademark of Microsoft. Other names belong to their owners.
+Redis is a registered trademark of Redis Ltd. Any rights therein are reserved to Redis Ltd. Following Redis Ltd's [trademark policy](https://redis.io/legal/trademark-policy/), this project has a name of its own, Cachestead, and uses the name Redis only to say what these programs are derived from: portions of Cachestead are derived from Redis® Open Source version 8.12.2. This project is not affiliated with, endorsed by, or sponsored by Redis Ltd, and does not use the Redis logo. Windows is a trademark of Microsoft. Other names belong to their owners.
 
 ## No warranty
 

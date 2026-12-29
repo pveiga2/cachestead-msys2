@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Runs RedisManager.UiTests: tests that open the real RedisManager.exe, click
+  Runs RedisManager.UiTests: tests that open the real CachesteadManager.exe, click
   through it and check the result, without anyone at the keyboard.
 
 .DESCRIPTION
@@ -19,11 +19,11 @@
   Results in -Out: results.txt, report.html and a screenshot of every failure.
 
 .EXAMPLE
-  .\scripts\ui-tests.ps1 -TestMachine -Package D:\Redis-8.12.2-Windows-x64-msys2-with-Service -Out D:\ui-results
+  .\scripts\ui-tests.ps1 -TestMachine -Package D:\Cachestead-8.12.2-Windows-x64-msys2-with-Service -Out D:\ui-results
 #>
 [CmdletBinding()]
 param(
-    # The with-Service folder of a build or release (holds RedisManager.exe).
+    # The with-Service folder of a build or release (holds CachesteadManager.exe).
     [Parameter(Mandatory)][string]$Package,
     [Parameter(Mandatory)][string]$Out,
     # Says that services may be installed and broken on this machine.
@@ -43,7 +43,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $Package = (Resolve-Path -LiteralPath $Package).ProviderPath
-if (-not (Test-Path -LiteralPath (Join-Path $Package 'RedisManager.exe'))) { throw "No RedisManager.exe in $Package" }
+if (-not (Test-Path -LiteralPath (Join-Path $Package 'CachesteadManager.exe'))) { throw "No CachesteadManager.exe in $Package" }
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 $Out = (Resolve-Path -LiteralPath $Out).ProviderPath
 $results = Join-Path $Out 'results.txt'

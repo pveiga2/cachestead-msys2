@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" xmlns:c2pa="http://c2pa.org/manifest">
+  <!-- Tile: grey edge, near-black face -->
+  <rect width="256" height="256" rx="52" fill="#52525B"/>
+  <rect x="10" y="10" width="236" height="236" rx="43" fill="#18181B"/>
+  <!-- The C -->
+  <rect x="60" y="40" width="136" height="176" rx="44" fill="#FBBF24"/>  <!-- outer shape -->
+  <rect x="104" y="80" width="48" height="96" rx="10" fill="#18181B"/>   <!-- inside -->
+  <rect x="136" y="106" width="64" height="44" fill="#18181B"/>          <!-- opening -->
+</svg>

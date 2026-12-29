@@ -13,7 +13,7 @@ internal sealed class EventEntry
 
 /// <summary>
 /// Recent Windows events about a Redis service: the "Redis" source in the
-/// Application log (written by RedisService.exe, shared by every Redis
+/// Application log (written by CachesteadService.exe, shared by every Redis
 /// service on the PC) and the Service Control Manager's events for the
 /// service in the System log (started, stopped, crashed).
 /// </summary>

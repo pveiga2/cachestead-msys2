@@ -73,10 +73,10 @@ internal sealed class Report(string folder)
     {
         Line($"{_results.Count - Failures} passed, {Failures} failed");
         string Html(string text) => WebUtility.HtmlEncode(text);
-        var html = new StringBuilder("<!DOCTYPE html><meta charset=\"utf-8\"><title>Redis Manager: click tests</title>" +
+        var html = new StringBuilder("<!DOCTYPE html><meta charset=\"utf-8\"><title>Cachestead Manager: click tests</title>" +
             "<style>body{font:15px Segoe UI,sans-serif;margin:24px;max-width:1000px}td{padding:6px 10px;vertical-align:top;border-bottom:1px solid #ddd}" +
             ".ok{color:#1f9c48}.bad{color:#cf222e}pre{white-space:pre-wrap;font:13px Consolas}img{max-width:800px;border:1px solid #ccc}</style>");
-        html.Append($"<h1>Redis Manager: {_results.Count - Failures} passed, {Failures} failed</h1><p>{Html(_lines.FirstOrDefault() ?? "")}</p><table>");
+        html.Append($"<h1>Cachestead Manager: {_results.Count - Failures} passed, {Failures} failed</h1><p>{Html(_lines.FirstOrDefault() ?? "")}</p><table>");
         foreach (var r in _results)
         {
             html.Append($"<tr><td class=\"{(r.Failure == null ? "ok\">passed" : "bad\">FAILED")}</td><td>{Html(r.Name)}");

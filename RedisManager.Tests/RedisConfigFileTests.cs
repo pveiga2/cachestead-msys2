@@ -113,7 +113,7 @@ public class RedisConfigFileTests
         var file = RedisConfigFile.Parse("port 6379\n");
         file.Set("hz", "20");
         file.Set("lazyfree-lazy-eviction", "yes");
-        Assert.Equal("port 6379\n\n# Settings added by Redis Manager\nhz 20\nlazyfree-lazy-eviction yes\n", file.Text);
+        Assert.Equal("port 6379\n\n# Settings added by Cachestead Manager\nhz 20\nlazyfree-lazy-eviction yes\n", file.Text);
     }
 
     [Fact]
@@ -123,7 +123,15 @@ public class RedisConfigFileTests
         file.Remove("maxclients");
         file.Set("maxclients", "200");
         Assert.Equal(1, file.Text.Split('\n').Count(l => l == "maxclients 200"));
-        Assert.EndsWith("# Settings added by Redis Manager\nmaxclients 200\n", file.Text);
+        Assert.EndsWith("# Settings added by Cachestead Manager\nmaxclients 200\n", file.Text);
+    }
+
+    [Fact]
+    public void Settings_go_under_the_header_written_before_the_program_was_renamed()
+    {
+        var file = RedisConfigFile.Parse("port 1\n\n# Settings added by Redis Manager\nmaxclients 200\n");
+        file.Set("maxmemory", "1gb");
+        Assert.Equal("port 1\n\n# Settings added by Redis Manager\nmaxclients 200\nmaxmemory 1gb\n", file.Text);
     }
 
     [Fact]

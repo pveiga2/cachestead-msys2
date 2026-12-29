@@ -67,7 +67,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "Redis Manager";
+        Text = "Cachestead Manager";
         Font = Theme.UiFont;
         Icon = Theme.AppIcon;
         BackColor = Theme.WindowBack;
@@ -681,8 +681,8 @@ internal sealed class MainForm : Form
         list.Add(new Detail("Runs as", service.Account));
         list.Add(new Detail("Wrapper", service.Kind switch
         {
-            ServiceKind.RedisService => $"RedisService.exe {service.ExeVersionText}".TrimEnd(),
-            ServiceKind.WinSW => $"WinSW ({Path.GetFileName(service.ExePath)}). Start, stop and remove work here; new services use RedisService.",
+            ServiceKind.RedisService => $"{Path.GetFileName(service.ExePath)} {service.ExeVersionText}".TrimEnd(),
+            ServiceKind.WinSW => $"WinSW ({Path.GetFileName(service.ExePath)}). Start, stop and remove work here; new services use CachesteadService.",
             ServiceKind.RedisServer => "redis-server.exe registered directly as a service",
             _ => "Unknown program; listed because its name mentions Redis"
         }));
@@ -1068,7 +1068,7 @@ internal sealed class MainForm : Form
     {
         if (path == null || !File.Exists(path))
         {
-            MessageBox.Show(this, $"The {what} {path} does not exist (yet).", "Redis Manager", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, $"The {what} {path} does not exist (yet).", "Cachestead Manager", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         // Notepad, not the file association: .conf files often have none.
@@ -1079,7 +1079,7 @@ internal sealed class MainForm : Form
     {
         if (path == null || !Directory.Exists(path))
         {
-            MessageBox.Show(this, $"The {what} {path} does not exist (yet). Redis creates it when it first needs it.", "Redis Manager",
+            MessageBox.Show(this, $"The {what} {path} does not exist (yet). Redis creates it when it first needs it.", "Cachestead Manager",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1092,7 +1092,7 @@ internal sealed class MainForm : Form
         var cli = Path.Combine(service.ProgramFolder ?? "", "redis-cli.exe");
         if (!File.Exists(cli))
         {
-            MessageBox.Show(this, $"redis-cli.exe is not in {service.ProgramFolder}.", "Redis Manager", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, $"redis-cli.exe is not in {service.ProgramFolder}.", "Cachestead Manager", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         var title = new string(service.Name.Where(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '_' or '.').ToArray());
@@ -1111,7 +1111,7 @@ internal sealed class MainForm : Form
     /// <summary>Event Viewer with a filter for the "Redis" source.</summary>
     private void OpenEventViewer()
     {
-        var view = Path.Combine(Path.GetTempPath(), "RedisManager-events.xml");
+        var view = Path.Combine(Path.GetTempPath(), "CachesteadManager-events.xml");
         File.WriteAllText(view,
             "<ViewerConfig><QueryConfig><QueryParams><UserQuery /></QueryParams><QueryNode><Name>Redis events</Name>" +
             "<Description>Events of the Redis services (source Redis)</Description><QueryList><Query Id=\"0\" Path=\"Application\">" +
@@ -1122,18 +1122,18 @@ internal sealed class MainForm : Form
     private void ShowAbout()
     {
         var text =
-            $"Redis Manager {BuildInfo.Version}\r\n\r\n" +
+            $"Cachestead Manager {BuildInfo.Version}\r\n\r\n" +
             $"Shipped with:    Redis {BuildInfo.RedisVersion}\r\n" +
             $"Build commit:    {BuildInfo.Commit}\r\n" +
             $"Toolchain lock:  sha256 {BuildInfo.ToolchainLockSha256}\r\n" +
             $".NET Framework:  {Environment.Version}\r\n" +
             $"Program folder:  {ServiceSetup.ProgramFolder}\r\n\r\n" +
-            "Source: https://github.com/pveiga2/redis-windows\r\n" +
+            "Source: https://github.com/pveiga2/cachestead\r\n" +
             "Started as a fork of https://github.com/redis-windows/redis-windows; thanks to its team.\r\n" +
             "Not an official Redis Ltd release.\r\n" +
             "Provided \"AS IS\" under the Apache License 2.0, without warranty of any kind\r\n" +
             "and with no claim that it is fit for production. Use at your own risk.";
-        ResultDialog.Show(this, "About Redis Manager", ResultDialog.Kind.Success, "Redis Manager: manage the Redis services on this PC.", null, text);
+        ResultDialog.Show(this, "About Cachestead Manager", ResultDialog.Kind.Success, "Cachestead Manager: manage the Redis services on this PC.", null, text);
     }
 
     private void Guard(Action action)
@@ -1144,7 +1144,7 @@ internal sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            ResultDialog.ShowFailure(this, "Redis Manager", ex);
+            ResultDialog.ShowFailure(this, "Cachestead Manager", ex);
         }
     }
 
@@ -1204,8 +1204,8 @@ internal sealed class MainForm : Form
                 return;
             }
             var text = $"Still working on: {string.Join(", ", _busy.Select(b => $"{b.Key} ({b.Value.TrimEnd('.').ToLowerInvariant()})"))}.\r\n\r\n" +
-                       "Redis Manager has to finish this first; closing now could leave Redis stopped. Close it by itself as soon as it's done?";
-            _closeWhenDone = MessageBox.Show(this, text, "Redis Manager", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+                       "Cachestead Manager has to finish this first; closing now could leave Redis stopped. Close it by itself as soon as it's done?";
+            _closeWhenDone = MessageBox.Show(this, text, "Cachestead Manager", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
             UpdateActions(); // nothing new once it is about to close
             CloseIfDone(); // it may have finished while the question was open
             return;

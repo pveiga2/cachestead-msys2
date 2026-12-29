@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
   Works out the tag of the next release, <Redis version>-r<N>, and checks that
-  RedisService.exe and RedisManager.exe got a new version if they changed.
+  CachesteadService.exe and CachesteadManager.exe got a new version if they changed.
 
 .DESCRIPTION
   N counts the releases of one Redis version: 8.12.3-r1 is the first one with
-  Redis 8.12.3, 8.12.3-r2 the next one, for example with only RedisService.exe and
-  RedisManager.exe updated. 8.12.2 was published before this scheme, without a
+  Redis 8.12.3, 8.12.3-r2 the next one, for example with only CachesteadService.exe and
+  CachesteadManager.exe updated. 8.12.2 was published before this scheme, without a
   number, and counts as the first release of Redis 8.12.2, so 8.12.2-r2 follows it.
 
   Compares this commit with the newest release: if a source file of
-  RedisService.exe or RedisManager.exe changed and WindowsToolsVersion in
+  CachesteadService.exe or CachesteadManager.exe changed and WindowsToolsVersion in
   Directory.Build.props is not higher than it was there, the release would ship
   two different programs under one version, so it stops.
 
@@ -23,7 +23,7 @@
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Version,
-    [string]$Repo = 'pveiga2/redis-windows'
+    [string]$Repo = 'pveiga2/cachestead'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -62,7 +62,7 @@ if ($previous) {
     if ($changed -and $hadVersion) {
         $before = Read-ToolsVersion ((git -C $repoRoot show "${previous}:Directory.Build.props") -join "`n")
         if ([version]$toolsVersion -le [version]$before) {
-            throw "RedisService.exe or RedisManager.exe changed since release $previous ($($changed -join ', ')), but their version is $toolsVersion and was $before there. Raise WindowsToolsVersion in Directory.Build.props first."
+            throw "CachesteadService.exe or CachesteadManager.exe changed since release $previous ($($changed -join ', ')), but their version is $toolsVersion and was $before there. Raise WindowsToolsVersion in Directory.Build.props first."
         }
     }
 }

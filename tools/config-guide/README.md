@@ -1,7 +1,7 @@
 # Configuration guide generator
 
 Builds [`docs/config/`](../../docs/config/README.md): every Redis configuration
-option for the release this fork builds, with what CI found when it tried
+option for the release this project builds, with what CI found when it tried
 each one on Windows.
 
 Nothing in the guide is typed in by hand except
@@ -57,7 +57,7 @@ the list of what the guide depends on: the Redis version and its source commit,
 the build scripts and pinned toolchain, and the generator with its notes.
 A new guide gets that list with checksums in `docs/config/data/inputs.txt`, and
 the next release compares against it. Any edit to those files counts, even to a
-comment. An update of only `RedisService.exe` and `RedisManager.exe` doesn't.
+comment. An update of only `CachesteadService.exe` and `CachesteadManager.exe` doesn't.
 
 A guide made on a PC has no `inputs.txt`, because its Linux results are the ones
 already in `docs/config/data`. If you copy one to `docs/config/`, the next

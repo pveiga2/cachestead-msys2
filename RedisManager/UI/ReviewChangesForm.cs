@@ -103,7 +103,7 @@ internal sealed class ReviewChangesForm : Form
 
         Row(new Banner(
             $"A copy of the current file is kept as {Path.GetFileName(plan.ConfigFile)}.<date>.bak in the same folder. " +
-            "If Redis does not start with the new settings, Redis Manager puts that copy back and starts Redis again.",
+            "If Redis does not start with the new settings, Cachestead Manager puts that copy back and starts Redis again.",
             Banner.Style.Info) { Margin = new Padding(0, Theme.S(10), 0, 0) }, new RowStyle(SizeType.AutoSize));
 
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, Theme.S(12), 0, 0) };

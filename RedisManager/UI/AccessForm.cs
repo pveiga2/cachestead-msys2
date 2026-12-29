@@ -91,7 +91,7 @@ internal sealed class AccessForm : Form
             text.Add($"Fix access gives {account} only this:\r\n" + string.Join("\r\n", fixable.Select(Grant)) +
                 "\r\nEverything else about the permissions stays as it is. A running Redis is not interrupted.");
             if (!canChange)
-                text.Add("Run Redis Manager as administrator to fix this.");
+                text.Add("Run Cachestead Manager as administrator to fix this.");
         }
         else if (report.Items.All(i => i.State == AccessState.Ok))
         {

@@ -4,7 +4,7 @@ using System.Windows.Forms;
 namespace RedisManager.Services;
 
 /// <summary>
-/// Adds a service with "RedisService.exe install", from the folder this
+/// Adds a service with "CachesteadService.exe install", from the folder this
 /// program runs in, so the manager and the command line install services in
 /// exactly the same way (account, folder rights, recovery, Event Log source).
 /// </summary>
@@ -12,7 +12,7 @@ internal static class ServiceSetup
 {
     public static string ProgramFolder => Path.GetDirectoryName(Application.ExecutablePath) ?? AppDomain.CurrentDomain.BaseDirectory;
 
-    public static string RedisServiceExe => Path.Combine(ProgramFolder, "RedisService.exe");
+    public static string RedisServiceExe => Path.Combine(ProgramFolder, "CachesteadService.exe");
 
     public static string? DefaultConfigTemplate =>
         File.Exists(Path.Combine(ProgramFolder, "redis.conf")) ? Path.Combine(ProgramFolder, "redis.conf") : null;
@@ -30,7 +30,7 @@ internal static class ServiceSetup
     public static OperationResult Install(InstallRequest request, IProgress<string> progress)
     {
         if (!File.Exists(RedisServiceExe))
-            throw new OperationFailedException($"RedisService.exe is not in {ProgramFolder}. RedisManager adds services with the RedisService.exe next to it.");
+            throw new OperationFailedException($"CachesteadService.exe is not in {ProgramFolder}. RedisManager adds services with the CachesteadService.exe next to it.");
 
         // The config file: create it from the template unless it exists. A
         // file created here is removed again if the install fails.
@@ -62,7 +62,7 @@ internal static class ServiceSetup
             }
         }
 
-        progress.Report($"Installing {request.ServiceName} with RedisService.exe...");
+        progress.Report($"Installing {request.ServiceName} with CachesteadService.exe...");
         CommandResult result;
         try
         {
@@ -77,12 +77,12 @@ internal static class ServiceSetup
         {
             RemoveCreatedConfig();
             throw new OperationFailedException(
-                result.ExitCode == -1 ? "RedisService.exe install did not finish in time." : $"RedisService.exe could not install {request.ServiceName} (exit code {result.ExitCode}).",
+                result.ExitCode == -1 ? "CachesteadService.exe install did not finish in time." : $"CachesteadService.exe could not install {request.ServiceName} (exit code {result.ExitCode}).",
                 result.Output);
         }
 
         var details = (createdConfig ? $"Created {request.ConfigFile} from {request.ConfigTemplate}.\r\n\r\n" : "") + result.Output;
-        // RedisService.exe starts automatic services without waiting; wait
+        // CachesteadService.exe starts automatic services without waiting; wait
         // here and check that Redis answers, so a failure shows up now.
         if (request.StartNow && request.StartMode != StartMode.Disabled)
         {

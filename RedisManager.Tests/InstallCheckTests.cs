@@ -107,7 +107,7 @@ public class InstallCheckTests : IDisposable
     {
         var context = Context();
         context.RedisServiceExeExists = false;
-        Assert.Contains(Check(Request(), context).Errors, e => e.Contains("RedisService.exe"));
+        Assert.Contains(Check(Request(), context).Errors, e => e.Contains("CachesteadService.exe"));
     }
 
     [Fact]

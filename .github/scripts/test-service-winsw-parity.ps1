@@ -29,7 +29,7 @@ $conf = Join-Path $bin 'redis.conf'
 Add-Content -Path $conf -Value "`nport $port`ndir `"../tmp/redis-data`"`nlogfile `"../../logs/redis-server.log`"`n"
 
 $cli = Join-Path $bin 'redis-cli.exe'
-$exe = Join-Path $bin 'RedisService.exe'
+$exe = Join-Path $bin 'CachesteadService.exe'
 
 function Invoke-Cli([int]$p) {
     $out = & $cli -p $p @args 2>&1

@@ -329,7 +329,7 @@ public static class AccessCheck
         }
 
         Add(files.ProgramFolder, "program folder", AccessNeed.ReadAndRun, "The service can't start.", folder =>
-            Files(folder, name => Is(name, "RedisService.exe") || Is(name, "redis-server.exe") || Is(name, "redis-cli.exe")
+            Files(folder, name => Is(name, "CachesteadService.exe") || Is(name, "RedisService.exe") || Is(name, "redis-server.exe") || Is(name, "redis-cli.exe")
                                   || name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase), AccessNeed.ReadAndRun));
         if (files.ServiceExe != null && !SamePath(ParentOf(files.ServiceExe), files.ProgramFolder))
             Add(files.ServiceExe, "service program", AccessNeed.ReadAndRun, "The service can't start.");

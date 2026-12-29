@@ -516,7 +516,7 @@ class Program
         if (wrapperLogError != null)
             startupLogger.LogError("{Error}", wrapperLogError);
         if (eventLogName == null)
-            startupLogger.LogWarning("The '{Source}' event log source is not registered, so no events go to the Event Log. Run \"RedisService.exe install\" again as administrator to register it.", ServiceEvents.Source);
+            startupLogger.LogWarning("The '{Source}' event log source is not registered, so no events go to the Event Log. Run \"CachesteadService.exe install\" again as administrator to register it.", ServiceEvents.Source);
 
         await host.RunAsync();
         return 0;

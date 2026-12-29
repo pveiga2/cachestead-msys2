@@ -3,7 +3,7 @@ using System.Reflection;
 namespace RedisService;
 
 /// <summary>
-/// The version of RedisService.exe and RedisManager.exe (one number for both,
+/// The version of CachesteadService.exe and CachesteadManager.exe (one number for both,
 /// set in Directory.Build.props) and what this build was made from, recorded at
 /// build time: the Redis version it ships with, the commit of this
 /// repository, and the SHA-256 of toolchain/toolchain.lock (the pinned build

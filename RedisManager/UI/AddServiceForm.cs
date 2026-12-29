@@ -7,7 +7,7 @@ namespace RedisManager.UI;
 
 /// <summary>
 /// Asks for the settings of a new Redis service, checks them as they are
-/// typed and shows the exact RedisService.exe command it will run.
+/// typed and shows the exact CachesteadService.exe command it will run.
 /// </summary>
 internal sealed class AddServiceForm : Form
 {
@@ -130,7 +130,7 @@ internal sealed class AddServiceForm : Form
 
         var intro = new Label
         {
-            Text = $"Adds a Windows service that runs Redis with RedisService.exe from {ServiceSetup.ProgramFolder}. Each service needs its own port and data folder.",
+            Text = $"Adds a Windows service that runs Redis with CachesteadService.exe from {ServiceSetup.ProgramFolder}. Each service needs its own port and data folder.",
             AutoSize = true,
             ForeColor = Theme.MutedText,
             UseMnemonic = false,
@@ -148,7 +148,7 @@ internal sealed class AddServiceForm : Form
         _port.Anchor = AnchorStyles.Left;
 
         Field("Config file", _config, BrowseButton(() => BrowseFile(_config)),
-            "The redis.conf this service reads. If it does not exist yet, it is created as a copy of the redis.conf next to RedisManager.exe, so updating the program files never overwrites it.");
+            "The redis.conf this service reads. If it does not exist yet, it is created as a copy of the redis.conf next to CachesteadManager.exe, so updating the program files never overwrites it.");
         grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         _configNote.Margin = new Padding(Theme.S(3), 0, Theme.S(3), Theme.S(6));
         grid.Controls.Add(_configNote, 1, row);
@@ -158,7 +158,7 @@ internal sealed class AddServiceForm : Form
         Field("Data folder", _data, BrowseButton(() => BrowseFolder(_data)),
             "Where Redis keeps dump.rdb and append-only files (--dir). The service account gets write access to it.");
         Field("Log folder", _logs, BrowseButton(() => BrowseFolder(_logs)),
-            "Log files of RedisService and Redis's output (--log-dir). Leave empty for no log files.");
+            "Log files of CachesteadService and Redis's output (--log-dir). Leave empty for no log files.");
 
         foreach (var mode in StartModes)
             _startMode.Items.Add(RedisServiceInfo.StartModeName(mode));

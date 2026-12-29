@@ -264,9 +264,9 @@ public static class CommandLineParser
     public static void PrintHelp()
     {
         Console.WriteLine(@"
-RedisService - Redis Windows Service Wrapper
+CachesteadService - runs Redis as a Windows service
 
-Usage: RedisService [command] [options]
+Usage: CachesteadService [command] [options]
 
 Commands:
   install       Install as a Windows service
@@ -300,11 +300,11 @@ Options:
   -v, --version            Show the version, the Redis version and build details
 
 Examples:
-  RedisService.exe install -c redis.conf --port 6380
-  RedisService.exe install -c redis.conf --start-mode delayed-auto --log-dir ..\logs
-  RedisService.exe run --foreground
-  RedisService.exe uninstall
-  RedisService.exe uninstall --service-name MyRedis
+  CachesteadService.exe install -c redis.conf --port 6380
+  CachesteadService.exe install -c redis.conf --start-mode delayed-auto --log-dir ..\logs
+  CachesteadService.exe run --foreground
+  CachesteadService.exe uninstall
+  CachesteadService.exe uninstall --service-name MyRedis
 ");
     }
 
@@ -315,12 +315,12 @@ Examples:
     /// </summary>
     public static void PrintVersion()
     {
-        Console.WriteLine($"RedisService {BuildInfo.Version}");
+        Console.WriteLine($"CachesteadService {BuildInfo.Version}");
         Console.WriteLine($"Shipped with:    Redis {BuildInfo.RedisVersion}");
         Console.WriteLine($"redis-server:    {RedisServerVersion()}");
         Console.WriteLine($"Build commit:    {BuildInfo.Commit}");
         Console.WriteLine($"Toolchain lock:  sha256 {BuildInfo.ToolchainLockSha256}");
-        Console.WriteLine("Source:          https://github.com/pveiga2/redis-windows");
+        Console.WriteLine("Source:          https://github.com/pveiga2/cachestead");
         Console.WriteLine("Not an official Redis Ltd release.");
     }
 

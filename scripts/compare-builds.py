@@ -1,9 +1,9 @@
-"""Compare the exe and dll files of two Redis for Windows builds, section by section.
+"""Compare the exe and dll files of two Cachestead builds, section by section.
 
 Usage: python compare-builds.py <build A> <build B>
        python compare-builds.py --list <build>   (SHA-256 of every section, to
                                                   compare builds on different machines)
-Each build is a package folder (Redis-<v>-Windows-x64-msys2[-with-Service])
+Each build is a package folder (Cachestead-<v>-Windows-x64-msys2[-with-Service])
 or its zip file.
 
 For every exe and dll in both builds it prints one of:
@@ -66,7 +66,7 @@ def pe(data):
         sections[name] = data[offset:offset + size]
         end = max(end, offset + size)
     # Bytes after the last section: a .NET single-file app keeps its whole
-    # program there (RedisService.exe), so it counts as code.
+    # program there (CachesteadService.exe), so it counts as code.
     sections["(appended data)"] = data[end:]
     # Headers with the timestamp and checksum blanked, to compare the rest.
     headers = bytearray(data[:table + 40 * nsections])

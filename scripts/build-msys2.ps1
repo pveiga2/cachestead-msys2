@@ -24,13 +24,13 @@ param(
     [string]$PublishDir = '',
     # The commit of this repository, for the source link in Redis's INFO output.
     [string]$RepoCommit = '',
-    # Start of the package names. A release has its tag in it: Redis-8.12.2-r2-Windows-x64.
-    [string]$Dist = "Redis-$Version-Windows-x64"
+    # Start of the package names. A release has its tag in it: Cachestead-8.12.2-r2-Windows-x64.
+    [string]$Dist = "Cachestead-$Version-Windows-x64"
 )
 
 $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid Redis version '$Version'" }
-if ($Dist -notmatch '^Redis-[0-9A-Za-z.-]+-Windows-x64$') { throw "Invalid package name '$Dist'" }
+if ($Dist -notmatch '^Cachestead-[0-9A-Za-z.-]+-Windows-x64$') { throw "Invalid package name '$Dist'" }
 if ($SourceCommit -notmatch '^[0-9a-f]{40}$') { throw "Invalid source commit '$SourceCommit'" }
 if ($RepoCommit -and $RepoCommit -notmatch '^[0-9a-f]{40}$') { throw "Invalid repository commit '$RepoCommit'" }
 
