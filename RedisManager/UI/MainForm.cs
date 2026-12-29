@@ -1128,7 +1128,7 @@ internal sealed class MainForm : Form
             $"Toolchain lock:  sha256 {BuildInfo.ToolchainLockSha256}\r\n" +
             $".NET Framework:  {Environment.Version}\r\n" +
             $"Program folder:  {ServiceSetup.ProgramFolder}\r\n\r\n" +
-            "Source: https://github.com/pveiga2/cachestead\r\n" +
+            "Source: https://github.com/pveiga2/cachestead-msys2\r\n" +
             "Started as a fork of https://github.com/redis-windows/redis-windows; thanks to its team.\r\n" +
             "Not an official Redis Ltd release.\r\n" +
             "Provided \"AS IS\" under the Apache License 2.0, without warranty of any kind\r\n" +

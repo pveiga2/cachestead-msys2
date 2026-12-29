@@ -320,7 +320,7 @@ Examples:
         Console.WriteLine($"redis-server:    {RedisServerVersion()}");
         Console.WriteLine($"Build commit:    {BuildInfo.Commit}");
         Console.WriteLine($"Toolchain lock:  sha256 {BuildInfo.ToolchainLockSha256}");
-        Console.WriteLine("Source:          https://github.com/pveiga2/cachestead");
+        Console.WriteLine("Source:          https://github.com/pveiga2/cachestead-msys2");
         Console.WriteLine("Not an official Redis Ltd release.");
     }
 

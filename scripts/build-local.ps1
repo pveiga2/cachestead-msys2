@@ -65,7 +65,7 @@ param(
     [switch]$Test,
     [switch]$ServiceTests,
     [switch]$FullTests,
-    [string]$Repo = 'pveiga2/cachestead'
+    [string]$Repo = 'pveiga2/cachestead-msys2'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -243,7 +243,7 @@ if ($Test) {
             $value = & $cli -h 127.0.0.1 -p $port GET test_key
             if ($value -ne 'test_value') { throw "GET returned '$value'" }
             # The source link the AGPLv3 asks for (scripts/build-msys2.sh).
-            $link = "source_code:https://github.com/pveiga2/cachestead$(if ($repoCommit) { "/tree/$repoCommit" })"
+            $link = "source_code:https://github.com/pveiga2/cachestead-msys2$(if ($repoCommit) { "/tree/$repoCommit" })"
             $info = @(& $cli -h 127.0.0.1 -p $port INFO server | ForEach-Object { "$_".Trim() })
             if ($info -notcontains $link) { throw "INFO doesn't have the line $link" }
         } finally { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }

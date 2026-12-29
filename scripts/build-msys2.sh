@@ -29,7 +29,7 @@ fi
 dist=${REDIS_DIST:?}
 # Where the source of this build is. The link in INFO names the commit, so it
 # leads to exactly this build's scripts and changes.
-project_url=https://github.com/pveiga2/cachestead
+project_url=https://github.com/pveiga2/cachestead-msys2
 source_url=$project_url
 if [ -n "${REPO_COMMIT:-}" ]; then
   if [[ ! $REPO_COMMIT =~ ^[0-9a-f]{40}$ ]]; then

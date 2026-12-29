@@ -28,7 +28,7 @@ Redis 8 is offered by Redis Ltd under a choice of three licenses. This project r
 - the Makefile leaves out the module tests, and the Redis 8 modules (JSON, search, time series, probabilistic types) are not built;
 - `redis.conf` and `sentinel.conf` set `maxclients 2000`, and `redis.conf` uses a relative `pidfile` and loads no modules.
 
-No other Redis source code is changed. **Source code:** the exact Redis commit is in `toolchain/source.lock`, `licenses/SOURCES.txt` and the version details of each program, from <https://github.com/redis/redis>. The scripts that change and build it are in <https://github.com/pveiga2/cachestead>, at the tag of the release.
+No other Redis source code is changed. **Source code:** the exact Redis commit is in `toolchain/source.lock`, `licenses/SOURCES.txt` and the version details of each program, from <https://github.com/redis/redis>. The scripts that change and build it are in <https://github.com/pveiga2/cachestead-msys2>, at the tag of the release.
 
 **Source code for people who use a server over a network** (section 13 of the AGPLv3): a running server gives the link to its own source in the `source_code` line of `INFO server` (`redis-cli INFO server`), from the first release after 8.12.2-r2. The link names the exact commit of this repository. If you change the programs yourself and let others use them over a network, that section asks you to offer them your version's source: put your own link there (`project_url` in `scripts/build-msys2.sh`).
 

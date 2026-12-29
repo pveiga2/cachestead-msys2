@@ -1,8 +1,8 @@
 # Cachestead
 
-[![Release](https://img.shields.io/github/v/release/pveiga2/cachestead)](https://github.com/pveiga2/cachestead/releases)
+[![Release](https://img.shields.io/github/v/release/pveiga2/cachestead-msys2)](https://github.com/pveiga2/cachestead-msys2/releases)
 
-A Windows build with portions derived from Redis® Open Source version 8.12.2.
+A Windows build, made with [MSYS2](https://www.msys2.org/), with portions derived from Redis® Open Source version 8.12.2.
 
 > [!NOTE]
 > **Built on the work of the [redis-windows](https://github.com/redis-windows/redis-windows) team.** This project started as a fork of theirs and would not have been possible without their inspiration and groundwork: the automated MSYS2 build of Redis, its packaging, and the original `RedisService`. Thank you! See [Credits](#credits).
@@ -542,7 +542,7 @@ Each release has three independent checks:
 1. **Hashes.** `SHA256SUMS` lists the SHA-256 of both zips and of every exe and dll inside them. Put it next to the zips, extract the zips there, and run `sha256sum -c --ignore-missing SHA256SUMS`, or compare `Get-FileHash <file>` in PowerShell.
 2. **Build provenance.** GitHub attests that each file was built by this repository's release workflow, from a given commit:
    ```bash
-   gh attestation verify Cachestead-8.12.2-r3-Windows-x64-msys2-with-Service.zip --repo pveiga2/cachestead
+   gh attestation verify Cachestead-8.12.2-r3-Windows-x64-msys2-with-Service.zip --repo pveiga2/cachestead-msys2
    ```
    This works for the zips and for every exe and dll extracted from them. Releases up to 8.12.2-r2 were built under the old names: their files are called `Redis-<release>-...`, and the repository to give is `pveiga2/redis-windows`.
 3. **Maintainer signature.** Once a release has been checked, the maintainer signs `SHA256SUMS` with an SSH key and attaches `SHA256SUMS.sig`. Verify it against the public keys on the maintainer's GitHub profile:
@@ -553,7 +553,7 @@ Each release has three independent checks:
 
 Maintainers sign with `scripts/sign-release.ps1 -Tag <release>`, for example `-Tag 8.12.2-r2`. It downloads the release, checks every hash and the build provenance, signs `SHA256SUMS` with the local SSH key (which never leaves the machine), verifies the signature against the GitHub profile keys, and with `-Upload` attaches `SHA256SUMS.sig` to the release.
 
-The [wiki](https://github.com/pveiga2/cachestead/wiki) has this documentation split into pages, with diagrams. It is edited on the wiki itself, not in this repository.
+The [wiki](https://github.com/pveiga2/cachestead-msys2/wiki) has this documentation split into pages, with diagrams. It is edited on the wiki itself, not in this repository.
 
 ---
 

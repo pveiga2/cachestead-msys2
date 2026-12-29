@@ -23,7 +23,7 @@
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Version,
-    [string]$Repo = 'pveiga2/cachestead'
+    [string]$Repo = 'pveiga2/cachestead-msys2'
 )
 
 $ErrorActionPreference = 'Stop'

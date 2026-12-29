@@ -1,8 +1,8 @@
 # Cachestead
 
-[![Release](https://img.shields.io/github/v/release/pveiga2/cachestead)](https://github.com/pveiga2/cachestead/releases)
+[![Release](https://img.shields.io/github/v/release/pveiga2/cachestead-msys2)](https://github.com/pveiga2/cachestead-msys2/releases)
 
-Windows 构建，部分内容源自 Redis® Open Source 8.12.2 版。
+使用 [MSYS2](https://www.msys2.org/) 制作的 Windows 构建，部分内容源自 Redis® Open Source 8.12.2 版。
 
 > [!NOTE]
 > **本项目建立在 [redis-windows](https://github.com/redis-windows/redis-windows) 团队的工作之上。** 本项目最初 fork 自他们的仓库。没有他们的启发和奠基工作（基于 MSYS2 的 Redis 自动化构建、打包以及最初的 `RedisService`），就不会有本项目。衷心感谢！详见[致谢](#致谢)。
