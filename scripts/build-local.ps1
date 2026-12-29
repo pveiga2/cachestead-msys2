@@ -147,9 +147,19 @@ if (-not $NoService) {
     } finally { Pop-Location }
 }
 
-# 3. Redis in the pinned MSYS2 environment.
+# 3. Redis in the pinned MSYS2 environment. The commit of this checkout goes into
+#    the source link in INFO (empty without git: the link names the repository).
+$git = Join-Path $Workspace "toolchain\mingit-$mingitTag\cmd\git.exe"
+$ErrorActionPreference = 'Continue'
+$repoCommit = "$(& $git -c safe.directory=* -C $repoRoot rev-parse HEAD 2>$null)".Trim()
+$changed = @(& $git -c safe.directory=* -C $repoRoot status --porcelain 2>$null)
+$ErrorActionPreference = 'Stop'
+if ($repoCommit -notmatch '^[0-9a-f]{40}$') { $repoCommit = '' }
+elseif ($changed.Count -gt 0) {
+    Write-Warning "This checkout has changes that aren't committed, so the source link in INFO won't show exactly this build. Commit and push before giving the build to others."
+}
 & (Join-Path $PSScriptRoot 'build-msys2.ps1') -Root $msysRoot -Cache $cache -Version $Version `
-    -Tarball $tarball -SourceCommit $sourceCommit -WorkDir $work -PublishDir $publish
+    -Tarball $tarball -SourceCommit $sourceCommit -RepoCommit $repoCommit -WorkDir $work -PublishDir $publish
 $package = if ($NoService) { "$dist-msys2" } else { "$dist-msys2-with-Service" }
 & (Join-Path $PSScriptRoot 'check-exes.ps1') -Dist (Join-Path $work $package) -Version $Version
 
@@ -219,7 +229,7 @@ if ($Test) {
         if ($info -notmatch [regex]::Escape($Version)) { throw "expected $Version, got $info" }
     }
 
-    Invoke-Test 'SET/GET' {
+    Invoke-Test 'SET/GET, source link in INFO' {
         $port = 26380
         $data = Join-Path $work 'test-tmp\setget'
         New-Item -ItemType Directory -Force -Path $data | Out-Null
@@ -232,6 +242,10 @@ if ($Test) {
             if ($LASTEXITCODE -ne 0) { throw 'SET failed' }
             $value = & $cli -h 127.0.0.1 -p $port GET test_key
             if ($value -ne 'test_value') { throw "GET returned '$value'" }
+            # The source link the AGPLv3 asks for (scripts/build-msys2.sh).
+            $link = "source_code:https://github.com/pveiga2/redis-windows$(if ($repoCommit) { "/tree/$repoCommit" })"
+            $info = @(& $cli -h 127.0.0.1 -p $port INFO server | ForEach-Object { "$_".Trim() })
+            if ($info -notcontains $link) { throw "INFO doesn't have the line $link" }
         } finally { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }
     }
 
