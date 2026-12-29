@@ -12,7 +12,7 @@ using Microsoft.Win32;
 namespace RedisManager.UiTests;
 
 /// <summary>
-/// The truth to compare Redis Manager's windows with: Windows' own service
+/// The truth to compare Cachestead Manager's windows with: Windows' own service
 /// list, the files, and a direct connection to Redis. Uses none of Redis
 /// Manager's code, so a mistake there can't hide itself here.
 /// </summary>
@@ -138,9 +138,9 @@ internal sealed class Machine(string package)
         return output;
     }
 
-    private string RedisServiceExe => Path.Combine(Package, "RedisService.exe");
+    private string RedisServiceExe => Path.Combine(Package, "CachesteadService.exe");
 
-    /// <summary>Makes sure a test service is there and running, without Redis Manager, so one failed test doesn't take the others with it.</summary>
+    /// <summary>Makes sure a test service is there and running, without Cachestead Manager, so one failed test doesn't take the others with it.</summary>
     public void Ensure(string service, int port, bool running = true)
     {
         if (!Exists(service))

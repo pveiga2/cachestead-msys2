@@ -5,7 +5,7 @@ using Xunit;
 namespace RedisManager.Tests;
 
 /// <summary>
-/// RedisService.exe reads the address, port and password from redis.conf to
+/// CachesteadService.exe reads the address, port and password from redis.conf to
 /// stop Redis (redis-cli SHUTDOWN). Whatever the editor writes, it must read
 /// the same values, or the next stop fails.
 /// </summary>

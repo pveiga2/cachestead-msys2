@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<!-- RedisManager.exe: a small Windows Forms program to list, start, stop,
+	<!-- CachesteadManager.exe: a small Windows Forms program to list, start, stop,
 	     add and remove the Redis services on a PC. It targets the .NET Framework
 	     4.6.2 that is part of Windows 10 / Windows Server 2016 and later, so it
 	     needs nothing installed and stays about 200 KB. (A self-contained .NET 10
 	     Windows Forms exe would be over 100 MB: Windows Forms can't be trimmed.)
-	     Adding and removing services runs RedisService.exe install/uninstall from
+	     Adding and removing services runs CachesteadService.exe install/uninstall from
 	     the same folder, so both programs always install services the same way. -->
 	<PropertyGroup>
 		<TargetFramework>net462</TargetFramework>
@@ -14,7 +14,7 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<RootNamespace>RedisManager</RootNamespace>
-		<AssemblyName>RedisManager</AssemblyName>
+		<AssemblyName>CachesteadManager</AssemblyName>
 		<PlatformTarget>x64</PlatformTarget>
 		<!-- Set explicitly: the SDK infers win-x64 for a .NET Framework exe only when it
 		     builds on Windows, and the lock file must list the same runtime everywhere. -->
@@ -24,10 +24,10 @@
 		<HighEntropyVA>true</HighEntropyVA>
 		<DebugType>embedded</DebugType>
 		<GenerateDocumentationFile>false</GenerateDocumentationFile>
-		<!-- No RedisManager.exe.config: nothing to redirect, and one file less. -->
+		<!-- No CachesteadManager.exe.config: nothing to redirect, and one file less. -->
 		<AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
 		<GenerateSupportedRuntime>false</GenerateSupportedRuntime>
-		<!-- Windows version details (Properties > Details), the same as RedisService.exe:
+		<!-- Windows version details (Properties > Details), the same as CachesteadService.exe:
 		     WindowsToolsVersion in ..\Directory.Build.props is the version of both. The Redis
 		     version they ship with (-p:RedisVersion=8.12.2) is only named in the product name. -->
 		<RedisVersion Condition="'$(RedisVersion)' == ''">0.0.0</RedisVersion>
@@ -36,14 +36,14 @@
 		<FileVersion>$(WindowsToolsVersion).0</FileVersion>
 		<InformationalVersion>$(WindowsToolsVersion)</InformationalVersion>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-		<AssemblyTitle>Redis service manager</AssemblyTitle>
-		<Product>Redis for Windows tools (shipped with Redis $(RedisVersion))</Product>
-		<Copyright>Copyright (c) redis-windows contributors. Licensed under the Apache License 2.0.</Copyright>
+		<AssemblyTitle>Cachestead Manager</AssemblyTitle>
+		<Product>Cachestead tools (shipped with Redis $(RedisVersion))</Product>
+		<Copyright>Copyright (c) redis-windows and Cachestead contributors. Licensed under the Apache License 2.0.</Copyright>
 		<GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
 		<!-- Asks for administrator rights (installing and controlling services needs them),
 		     Windows 10+, long paths, system DPI awareness. -->
 		<ApplicationManifest>app.manifest</ApplicationManifest>
-		<ApplicationIcon>..\assets\redis-windows.ico</ApplicationIcon>
+		<ApplicationIcon>..\assets\cachestead.ico</ApplicationIcon>
 		<!-- Same build on every machine: exact package versions from packages.lock.json
 		     (the SDK itself is pinned in ..\global.json), and no local paths in the exe. -->
 		<Deterministic>true</Deterministic>
@@ -70,7 +70,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Shared with RedisService.exe: the build details and the redis.conf reader. -->
+		<!-- Shared with CachesteadService.exe: the build details and the redis.conf reader. -->
 		<Compile Include="..\BuildInfo.cs" Link="Shared\BuildInfo.cs" />
 		<Compile Include="..\Service\RedisConnectionSettings.cs" Link="Shared\RedisConnectionSettings.cs" />
 		<!-- The check of the service account's access to its files, and the grants. -->
@@ -78,10 +78,10 @@
 		<Compile Include="..\Native\WindowsPermissions.cs" Link="Shared\WindowsPermissions.cs" />
 		<!-- The icon again as a resource, so the window and title band get every size of it
 		     (the exe's own icon resource gives Windows Forms only one). -->
-		<EmbeddedResource Include="..\assets\redis-windows.ico" LogicalName="redis-windows.ico" />
+		<EmbeddedResource Include="..\assets\cachestead.ico" LogicalName="cachestead.ico" />
 	</ItemGroup>
 
-	<!-- The same build details as RedisService.exe (see ..\RedisService.csproj):
+	<!-- The same build details as CachesteadService.exe (see ..\RedisService.csproj):
 	     the Redis version, this repository's commit and the toolchain lock hash. -->
 	<Target Name="AddBuildMetadata" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="InitializeSourceControlInformation">
 		<GetFileHash Files="..\toolchain\toolchain.lock" Algorithm="SHA256">

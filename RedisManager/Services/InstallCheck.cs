@@ -2,7 +2,7 @@ using RedisService.Native;
 
 namespace RedisManager.Services;
 
-/// <summary>What the Add dialog asks RedisService.exe to install.</summary>
+/// <summary>What the Add dialog asks CachesteadService.exe to install.</summary>
 internal sealed class InstallRequest
 {
     public string ServiceName { get; set; } = "";
@@ -24,7 +24,7 @@ internal sealed class InstallRequest
 /// <summary>What the Add checks need to know about this PC.</summary>
 internal sealed class InstallContext
 {
-    /// <summary>The folder with RedisManager.exe, RedisService.exe and redis-server.exe.</summary>
+    /// <summary>The folder with CachesteadManager.exe, CachesteadService.exe and redis-server.exe.</summary>
     public string ProgramFolder { get; set; } = "";
     public bool RedisServiceExeExists { get; set; }
     /// <summary>The names of all services on this PC (any case).</summary>
@@ -37,7 +37,7 @@ internal sealed class InstallContext
     public AccessItem? ProgramFolderProblem { get; set; }
 }
 
-/// <summary>The checks of the Add dialog and the RedisService.exe install arguments; kept apart from the window so they can be tested.</summary>
+/// <summary>The checks of the Add dialog and the CachesteadService.exe install arguments; kept apart from the window so they can be tested.</summary>
 internal static class InstallCheck
 {
     public static string StartModeArgument(StartMode mode) => mode switch
@@ -92,7 +92,7 @@ internal static class InstallCheck
         configNote = "";
 
         if (!context.RedisServiceExeExists)
-            errors.Add($"RedisService.exe is not in {context.ProgramFolder}. Run Redis Manager from the folder of the with-Service package.");
+            errors.Add($"CachesteadService.exe is not in {context.ProgramFolder}. Run Cachestead Manager from the folder of the with-Service package.");
 
         if (ValidateServiceName(request.ServiceName) is { } nameError)
             errors.Add(nameError);

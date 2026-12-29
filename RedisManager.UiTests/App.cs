@@ -22,13 +22,13 @@ internal sealed class Row(Element element, List<string> cells)
     public override string ToString() => string.Join(" | ", cells);
 }
 
-/// <summary>The running RedisManager.exe, used through its windows only.</summary>
+/// <summary>The running CachesteadManager.exe, used through its windows only.</summary>
 internal sealed class App(string exe)
 {
     private Process? _process;
 
     public Dialog Main { get; private set; } = new(IntPtr.Zero);
-    public Process Process => _process ?? throw new CheckFailedException("Redis Manager is not running.");
+    public Process Process => _process ?? throw new CheckFailedException("Cachestead Manager is not running.");
     public bool Running => _process is { HasExited: false };
 
     public void Start()
@@ -36,15 +36,15 @@ internal sealed class App(string exe)
         _process = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe)! });
         Expect.Soon(() =>
         {
-            var window = Win32.TopWindows(Process.Id).FirstOrDefault(w => Win32.Title(w) == "Redis Manager");
+            var window = Win32.TopWindows(Process.Id).FirstOrDefault(w => Win32.Title(w) == "Cachestead Manager");
             if (window == IntPtr.Zero)
                 return false;
             Main = new Dialog(window);
             return true;
-        }, "the window of Redis Manager opens", 30);
+        }, "the window of Cachestead Manager opens", 30);
         Win32.BringToFront(Main.Handle);
         // The list is read in the background right after the window opens.
-        Expect.Soon(() => Main.All().Any(e => e.Name.StartsWith("Updated ", StringComparison.Ordinal)), "Redis Manager shows its first list of services", 20);
+        Expect.Soon(() => Main.All().Any(e => e.Name.StartsWith("Updated ", StringComparison.Ordinal)), "Cachestead Manager shows its first list of services", 20);
     }
 
     /// <summary>The windows open besides the main one, the front one first.</summary>
@@ -192,9 +192,9 @@ internal sealed class App(string exe)
     /// <summary>After every test: still there, still answering, and no "unexpected error" window.</summary>
     public void ExpectHealthy()
     {
-        Expect.That(Running, "Redis Manager is gone: it crashed or closed itself.");
-        Expect.Soon(() => !Win32.IsHungAppWindow(Main.Handle), "Redis Manager answers (its window hangs)", 10);
+        Expect.That(Running, "Cachestead Manager is gone: it crashed or closed itself.");
+        Expect.Soon(() => !Win32.IsHungAppWindow(Main.Handle), "Cachestead Manager answers (its window hangs)", 10);
         var error = Dialogs().FirstOrDefault(d => d.Title.Contains("unexpected error"));
-        Expect.That(error == null, error == null ? "" : $"Redis Manager shows an unexpected error: {error.Text()}");
+        Expect.That(error == null, error == null ? "" : $"Cachestead Manager shows an unexpected error: {error.Text()}");
     }
 }

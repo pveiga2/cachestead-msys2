@@ -22,13 +22,15 @@
 		<FileVersion>$(WindowsToolsVersion).0</FileVersion>
 		<InformationalVersion>$(WindowsToolsVersion)</InformationalVersion>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-		<AssemblyTitle>Redis Windows service</AssemblyTitle>
-		<Product>Redis for Windows tools (shipped with Redis $(RedisVersion))</Product>
-		<Copyright>Copyright (c) redis-windows contributors. Licensed under the Apache License 2.0.</Copyright>
+		<AssemblyName>CachesteadService</AssemblyName>
+		<RootNamespace>RedisService</RootNamespace>
+		<AssemblyTitle>Cachestead service</AssemblyTitle>
+		<Product>Cachestead tools (shipped with Redis $(RedisVersion))</Product>
+		<Copyright>Copyright (c) redis-windows and Cachestead contributors. Licensed under the Apache License 2.0.</Copyright>
 		<GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
 		<!-- asInvoker, Windows 10+ and long paths; the same manifest as the Redis exes. -->
 		<ApplicationManifest>app.manifest</ApplicationManifest>
-		<ApplicationIcon>assets/redis-windows.ico</ApplicationIcon>
+		<ApplicationIcon>assets/cachestead.ico</ApplicationIcon>
 		<!-- Same build on every machine: exact package versions from packages.lock.json
 		     (the SDK itself is pinned in global.json), and no local paths in the exe. -->
 		<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
@@ -39,14 +41,14 @@
 	<ItemGroup>
 		<!-- docs/ and tools/ hold the configuration guide and its generator, toolchain/ and
 		     scripts/ the build pins and scripts, assets/ the icon (embedded, not shipped),
-		     RedisManager/ the separate RedisManager.exe project, the json files the SDK and NuGet pins:
+		     RedisManager/ the separate CachesteadManager.exe project, the json files the SDK and NuGet pins:
 		     none of them are service files. -->
 		<Compile Remove="docs/**;tools/**;toolchain/**;scripts/**;assets/**;RedisManager/**;RedisManager.Tests/**;RedisManager.UiTests/**" />
 		<Content Remove="docs/**;tools/**;toolchain/**;scripts/**;assets/**;RedisManager/**;RedisManager.Tests/**;RedisManager.UiTests/**;global.json;packages.lock.json" />
 		<None Remove="docs/**;tools/**;toolchain/**;scripts/**;assets/**;RedisManager/**;RedisManager.Tests/**;RedisManager.UiTests/**;global.json;packages.lock.json" />
 	</ItemGroup>
 
-	<!-- Recorded in the exe for "RedisService.exe version": the Redis version it
+	<!-- Recorded in the exe for "CachesteadService.exe version": the Redis version it
 	     ships with, the commit of this repository (from .git, read by the SDK's source control
 	     support) and the SHA-256 of the pinned toolchain. All the same for a
 	     local and a CI build of the same commit. -->
@@ -61,7 +63,7 @@
 		</ItemGroup>
 	</Target>
 
-	<!-- RedisService.exe has the .NET runtime inside, so publish the license texts
+	<!-- CachesteadService.exe has the .NET runtime inside, so publish the license texts
 	     of that runtime next to it, for the release zip (licenses\dotnet). -->
 	<Target Name="AddDotnetLicenses" AfterTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="ResolveFrameworkReferences">
 		<ItemGroup>

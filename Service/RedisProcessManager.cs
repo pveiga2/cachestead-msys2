@@ -129,11 +129,11 @@ public class RedisProcessManager : IDisposable
     }
 
     /// <summary>
-    /// If RedisService.exe itself was killed, its Redis goes on alone: it keeps
+    /// If CachesteadService.exe itself was killed, its Redis goes on alone: it keeps
     /// the port, so the new one can't start, and it holds the newest data, so it
     /// must not be killed. Ask it to SHUTDOWN (it saves first) and wait for it.
     /// Only a Redis that says it uses our configuration file is stopped, and
-    /// only if no other RedisService.exe looks after it. Anything else on the
+    /// only if no other CachesteadService.exe looks after it. Anything else on the
     /// port is left alone; Redis then reports the port as taken.
     /// </summary>
     private async Task StopLeftoverRedisAsync()
@@ -141,7 +141,7 @@ public class RedisProcessManager : IDisposable
         var configFile = Path.GetFullPath(_config.ConfigFilePath);
         if (!ClaimConfigFile(configFile))
         {
-            _logger?.LogWarning("Another RedisService.exe already runs Redis with {ConfigFile}", configFile);
+            _logger?.LogWarning("Another CachesteadService.exe already runs Redis with {ConfigFile}", configFile);
             return;
         }
 
@@ -162,7 +162,7 @@ public class RedisProcessManager : IDisposable
             }
         }
 
-        _logger?.LogWarning("A Redis with {ConfigFile} is still running on port {Port}, left over from a RedisService.exe that was ended (or started by hand). Asking it to save and exit before starting a new one.", configFile, port);
+        _logger?.LogWarning("A Redis with {ConfigFile} is still running on port {Port}, left over from a CachesteadService.exe that was ended (or started by hand). Asking it to save and exit before starting a new one.", configFile, port);
         var waited = Stopwatch.StartNew();
         using (var shutdown = StartCli("SHUTDOWN"))
         {

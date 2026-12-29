@@ -23,7 +23,7 @@ param(
     # Release tag, e.g. 8.12.2-r2 (or 6.3.0-php8.5-r1 for phpredis-windows)
     [Parameter(Mandatory = $true)][string]$Tag,
     # owner/repo of the release
-    [string]$Repo = 'pveiga2/redis-windows',
+    [string]$Repo = 'pveiga2/cachestead-msys2',
     # Private SSH key to sign with. Its public key must be on your GitHub
     # account (Settings > SSH and GPG keys) so others can verify.
     [string]$KeyFile = (Join-Path $HOME '.ssh\id_ed25519'),
@@ -46,7 +46,7 @@ $ProgressPreference = 'SilentlyContinue'  # Invoke-WebRequest is slow with it
 # other repositories (for example
 # phpredis-windows, 6.3.0-php8.5-r1) use their own scheme. The tag goes into
 # a URL and a folder name, so only plain characters are accepted.
-if ($Repo -eq 'pveiga2/redis-windows' -and $Tag -notmatch '^\d+\.\d+\.\d+(-r[1-9]\d*)?$') { throw "Tag '$Tag' is not a release tag like 8.12.2-r2" }
+if ($Repo -eq 'pveiga2/cachestead-msys2' -and $Tag -notmatch '^\d+\.\d+\.\d+(-r[1-9]\d*)?$') { throw "Tag '$Tag' is not a release tag like 8.12.2-r2" }
 if ($Tag -notmatch '^[0-9A-Za-z][0-9A-Za-z._-]*$' -or $Tag -match '\.\.') { throw "Tag '$Tag' is not a usable release tag" }
 if ($Repo -notmatch '^[0-9A-Za-z_.-]+/[0-9A-Za-z_.-]+$') { throw "Repo '$Repo' is not in the form owner/name" }
 if (-not (Test-Path $KeyFile)) { throw "SSH key not found: $KeyFile (pass -KeyFile)" }

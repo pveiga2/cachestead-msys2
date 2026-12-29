@@ -6,7 +6,7 @@ namespace RedisManager.Services;
 /// <summary>How a Redis service runs redis-server.</summary>
 internal enum ServiceKind
 {
-    /// <summary>RedisService.exe from this project: can be added and removed here.</summary>
+    /// <summary>CachesteadService.exe from this project: can be added and removed here.</summary>
     RedisService,
     /// <summary>A WinSW wrapper whose XML starts redis-server.exe.</summary>
     WinSW,
@@ -39,19 +39,23 @@ internal sealed class RedisServiceInfo
     public string Account { get; set; } = "";
 
     public string ImagePath { get; set; } = "";
-    /// <summary>The service's program (RedisService.exe, the WinSW exe, ...).</summary>
+    /// <summary>The service's program (CachesteadService.exe, the WinSW exe, ...).</summary>
     public string? ExePath { get; set; }
     public string? ExeVersion { get; set; }
     /// <summary>The product name in that program's version details.</summary>
     public string? ExeProduct { get; set; }
     /// <summary>
-    /// The version of RedisService.exe to show. Up to release 8.12.2 it carried the
+    /// The version of CachesteadService.exe to show. Up to release 8.12.2 it carried the
     /// Redis version, which looks newer than 1.0.0 but is older, so that is said.
     /// </summary>
     public string ExeVersionText =>
         ExeVersion is { Length: > 0 } version && ExeProduct?.StartsWith($"Redis {version} ", StringComparison.Ordinal) == true
             ? $"(older than version 1.0.0, from release {version})"
             : ExeVersion ?? "";
+    /// <summary>CachesteadService.exe, or RedisService.exe, its name before version 2.0.0.</summary>
+    public static bool IsServiceProgram(string fileName) =>
+        fileName.Equals("CachesteadService.exe", StringComparison.OrdinalIgnoreCase)
+        || fileName.Equals("RedisService.exe", StringComparison.OrdinalIgnoreCase);
     /// <summary>The version of the redis-server.exe this service runs, from its version details; null if it has none.</summary>
     public string? RedisVersion { get; set; }
     public ServiceKind Kind { get; set; }
@@ -98,7 +102,7 @@ internal sealed class RedisServiceInfo
 
     public string KindText => Kind switch
     {
-        ServiceKind.RedisService => "RedisService",
+        ServiceKind.RedisService => "Cachestead",
         ServiceKind.WinSW => "WinSW",
         ServiceKind.RedisServer => "redis-server",
         _ => "Other"

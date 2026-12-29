@@ -125,7 +125,7 @@ internal static class SettingsReview
         if (s.ReachableFromNetwork && s.Password == null && !s.UsesAcl)
             errors.Add("Connections: Redis can be reached from the network, so it needs a password. Set one on the Password tab.");
         if (s.ReachableFromNetwork && s.Access != original.Access)
-            warnings.Add($"Other computers can connect once Windows Firewall allows port {s.Port}; Redis Manager doesn't change the firewall.");
+            warnings.Add($"Other computers can connect once Windows Firewall allows port {s.Port}; Cachestead Manager doesn't change the firewall.");
         var portChanged = s.Port != context.CurrentPort;
         if (portChanged)
         {
@@ -187,9 +187,9 @@ internal static class SettingsReview
         if (TurnsOnAppendOnly(original, s))
         {
             if (context.DataPath(original.AppendDirName) == null)
-                errors.Add("Saving data: the data folder of this service is unknown, so Redis Manager can't start the change log from the saved data. Without that, Redis would start empty.");
+                errors.Add("Saving data: the data folder of this service is unknown, so Cachestead Manager can't start the change log from the saved data. Without that, Redis would start empty.");
             else
-                warnings.Add("Turning on the change log restarts Redis. Redis Manager starts the log from a fresh dump.rdb, so no data is lost.");
+                warnings.Add("Turning on the change log restarts Redis. Cachestead Manager starts the log from a fresh dump.rdb, so no data is lost.");
         }
 
         // General
@@ -197,7 +197,7 @@ internal static class SettingsReview
         if (highestUsed >= s.Databases)
             errors.Add($"Databases: database {highestUsed} holds data now, so Redis needs at least {highestUsed + 1}. With fewer, Redis would refuse to start, because its saved data uses that number.");
         else if (s.Databases < original.Databases && context.UsedDatabases == null)
-            warnings.Add($"Redis isn't answering now, so Redis Manager can't check which databases hold data. If saved data uses database {s.Databases} or higher, Redis won't start, and the previous settings are put back.");
+            warnings.Add($"Redis isn't answering now, so Cachestead Manager can't check which databases hold data. If saved data uses database {s.Databases} or higher, Redis won't start, and the previous settings are put back.");
         if (s.Databases < original.Databases && errors.Count == 0)
             warnings.Add($"Apps must only use databases 0 to {s.Databases - 1} (in Laravel: REDIS_DB and REDIS_CACHE_DB in .env). A higher number gives them an error.");
         if (s.MaxClients > RedisSettings.MaxClientsLimit)

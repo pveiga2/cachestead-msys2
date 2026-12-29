@@ -28,7 +28,7 @@ public class ConfigSaverTests : IDisposable
             ConfigFileExists = true,
             DataFolder = _temp.Path,
             Port = 6379,
-            ImagePath = "\"C:\\Redis\\RedisService.exe\" run --service-name Redis --port 6379 --dir C:\\Data",
+            ImagePath = "\"C:\\Redis\\CachesteadService.exe\" run --service-name Redis --port 6379 --dir C:\\Data",
             Description = "Redis in-memory data store, port 6379"
         },
         ConfigFile = _config,
@@ -478,11 +478,11 @@ public class ConfigSaverTests : IDisposable
     }
 
     [Theory]
-    [InlineData("\"C:\\Redis\\RedisService.exe\" run --port 6379 --dir C:\\Data", "\"C:\\Redis\\RedisService.exe\" run --port 6390 --dir C:\\Data")]
-    [InlineData("RedisService.exe run --port 6379", "RedisService.exe run --port 6390")]
-    [InlineData("RedisService.exe run --port   6379", "RedisService.exe run --port   6390")]
-    [InlineData("RedisService.exe run --service-name x--port 6379", null)]
-    [InlineData("RedisService.exe run", null)]
+    [InlineData("\"C:\\Redis\\CachesteadService.exe\" run --port 6379 --dir C:\\Data", "\"C:\\Redis\\CachesteadService.exe\" run --port 6390 --dir C:\\Data")]
+    [InlineData("CachesteadService.exe run --port 6379", "CachesteadService.exe run --port 6390")]
+    [InlineData("CachesteadService.exe run --port   6379", "CachesteadService.exe run --port   6390")]
+    [InlineData("CachesteadService.exe run --service-name x--port 6379", null)]
+    [InlineData("CachesteadService.exe run", null)]
     public void Changes_the_port_in_a_command_line(string commandLine, string? expected) =>
         Assert.Equal(expected, ConfigSaver.WithPort(commandLine, 6390));
 

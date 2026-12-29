@@ -6,10 +6,10 @@ name: Manual Build Redis
 # build itself is in build-redis.yml, which this only starts.
 #
 # The release tag is <Redis version>-r<N>; the build finds the next N itself.
-# For an update of only RedisService.exe and RedisManager.exe, leave the Redis
+# For an update of only CachesteadService.exe and CachesteadManager.exe, leave the Redis
 # version as it is: that gives the next N (scripts/release-tag.ps1).
 #
-# The version box's default is the version this fork currently ships. Change it
+# The version box's default is the version this project currently ships. Change it
 # together with .github/redis_latest_version.txt when moving to a new Redis
 # version (GitHub can't read a default from a file).
 on:

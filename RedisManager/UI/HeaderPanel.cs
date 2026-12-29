@@ -34,7 +34,7 @@ internal sealed class HeaderPanel : Panel
         var textLeft = left + iconSize + Theme.S(12);
 
         var flags = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
-        TextRenderer.DrawText(g, "Redis Manager", Theme.TitleFont, new Point(textLeft, Theme.S(9)), Theme.HeaderText, flags);
+        TextRenderer.DrawText(g, "Cachestead Manager", Theme.TitleFont, new Point(textLeft, Theme.S(9)), Theme.HeaderText, flags);
         var subtitle = $"Redis services on {Environment.MachineName}";
         TextRenderer.DrawText(g, subtitle, Theme.SubtitleFont, new Point(textLeft, Theme.S(37)), Theme.HeaderSubText, flags);
 
@@ -54,7 +54,7 @@ internal sealed class HeaderPanel : Panel
                 _isAdmin ? Theme.HeaderSubText : Color.White, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
         }
 
-        // A thin Redis-red line along the bottom.
+        // A thin line in the project's yellow along the bottom.
         using var accent = new SolidBrush(Theme.Accent);
         g.FillRectangle(accent, 0, Height - Theme.S(3), Width, Theme.S(3));
     }

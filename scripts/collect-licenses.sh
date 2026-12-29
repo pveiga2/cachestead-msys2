@@ -113,9 +113,8 @@ source_line() {
   printf 'Source code of the third-party files in this folder (see THIRD-PARTY-NOTICES.md)\n\n'
   printf 'redis-*.exe, redis.conf, sentinel.conf\n  Redis, modified: THIRD-PARTY-NOTICES.md lists the changes\n'
   printf '  Source: https://github.com/redis/redis/tree/%s\n' "$redis_commit"
-  printf '  Build scripts and changes: https://github.com/pveiga2/redis-windows\n\n'
+  printf '  Build scripts and changes: https://github.com/pveiga2/cachestead-msys2\n\n'
   source_line 'msys-2.0.dll' msys2-runtime
   source_line 'msys-crypto-*.dll, msys-ssl-*.dll' libopenssl
   source_line 'msys-gcc_s-seh-1.dll, msys-stdc++-6.dll' gcc-libs
-  printf 'If a link no longer works, ask for the source in an issue:\n  https://github.com/pveiga2/redis-windows/issues\n'
 } > "$out/SOURCES.txt"

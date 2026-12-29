@@ -5,7 +5,7 @@ namespace RedisManager.Services;
 /// <summary>The text of a Windows event, as shown under "Recent events".</summary>
 internal static class EventText
 {
-    // .NET puts these lines in front of every event RedisService.exe writes.
+    // .NET puts these lines in front of every event CachesteadService.exe writes.
     private static readonly Regex Header = new(@"\ACategory: [^\n]*\n(EventId: [^\n]*\n)?\s*");
 
     /// <summary>The text without the technical lines at its start, so that its first line says what happened.</summary>

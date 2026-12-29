@@ -1784,7 +1784,7 @@ def cmd_render(args):
         "The option descriptions and configuration excerpts are quoted from Redis's `redis.conf`, "
         "Copyright (c) Redis Ltd. and contributors, and stay under Redis's licenses "
         "([REDIS-LICENSE.txt](REDIS-LICENSE.txt), [REDISCONTRIBUTIONS.txt](REDISCONTRIBUTIONS.txt)). The rest is "
-        "under this project's [Apache License 2.0](https://github.com/pveiga2/redis-windows/blob/main/LICENSE), "
+        "under this project's [Apache License 2.0](https://github.com/pveiga2/cachestead-msys2/blob/main/LICENSE), "
         "\"AS IS\" and without warranty of any kind. Redis is a registered trademark of Redis Ltd. Any rights "
         "therein are reserved to Redis Ltd. This guide is not made, endorsed or supported by Redis Ltd.",
         "",

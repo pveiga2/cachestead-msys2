@@ -124,8 +124,8 @@ internal static class ErrorDialog
             return;
         try
         {
-            ResultDialog.Show(owner, "Redis Manager: unexpected error", ResultDialog.Kind.Error,
-                "Something went wrong that Redis Manager did not expect. It keeps running: press F5 to see the current state of the services.",
+            ResultDialog.Show(owner, "Cachestead Manager: unexpected error", ResultDialog.Kind.Error,
+                "Something went wrong that Cachestead Manager did not expect. It keeps running: press F5 to see the current state of the services.",
                 null, ex.ToString());
         }
         catch (Exception)

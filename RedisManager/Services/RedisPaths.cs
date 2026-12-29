@@ -9,7 +9,7 @@ internal static class RedisPaths
     /// resolved against <paramref name="relativeTo"/>. Returns null for
     /// MSYS2/Cygwin paths outside /cygdrive, which have no fixed Windows
     /// location. (The same rules as RedisConfiguration.FromRedisPath in
-    /// RedisService.exe.)
+    /// CachesteadService.exe.)
     /// </summary>
     public static string? ToWindowsPath(string path, string relativeTo)
     {

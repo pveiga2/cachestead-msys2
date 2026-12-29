@@ -7,7 +7,7 @@
   Making the guide builds Redis on Linux as well and tests every option on both
   systems, so the release workflow does it only when the result can differ:
   another Redis version, a change to how Redis is built, or a change to the
-  guide's own checks, notes or layout. RedisService.exe and RedisManager.exe
+  guide's own checks, notes or layout. CachesteadService.exe and CachesteadManager.exe
   aren't in the list, because the guide doesn't depend on them.
 
   With -OutFile: writes the list. The workflow puts it in the guide it makes, as

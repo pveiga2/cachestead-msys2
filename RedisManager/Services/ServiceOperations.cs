@@ -150,7 +150,7 @@ internal static class ServiceOperations
 
     /// <summary>
     /// Stops the service (Redis saves according to redis.conf), then removes it
-    /// from Windows: with "RedisService.exe uninstall" for RedisService
+    /// from Windows: with "CachesteadService.exe uninstall" for RedisService
     /// services, directly through the Service Control Manager for others.
     /// Data, config and log files are never deleted.
     /// </summary>
@@ -170,7 +170,7 @@ internal static class ServiceOperations
         {
             var result = CommandRunner.Run(service.ExePath, ["uninstall", "--service-name", service.Name], TimeSpan.FromMinutes(2));
             if (result.ExitCode != 0)
-                throw new OperationFailedException($"RedisService.exe could not remove {service.Name} (exit code {result.ExitCode}).", result.Output);
+                throw new OperationFailedException($"{Path.GetFileName(service.ExePath)} could not remove {service.Name} (exit code {result.ExitCode}).", result.Output);
             return new OperationResult($"{service.Name} removed. Its data, config and log files are still there.", null, result.Output);
         }
 

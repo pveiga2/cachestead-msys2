@@ -8,7 +8,7 @@ namespace RedisManager.UI;
 /// <summary>Colours, fonts, icons and DPI scaling shared by the windows.</summary>
 internal static class Theme
 {
-    public static readonly Color Accent = Color.FromArgb(220, 56, 45);          // Redis red
+    public static readonly Color Accent = Color.FromArgb(251, 191, 36);         // the yellow of the icon
     public static readonly Color HeaderBack = Color.FromArgb(30, 32, 36);
     public static readonly Color HeaderText = Color.White;
     public static readonly Color HeaderSubText = Color.FromArgb(178, 184, 192);
@@ -155,12 +155,12 @@ internal static class Theme
 
     public static Icon? AppIcon { get; } = LoadIcon(0);
 
-    /// <summary>assets/redis-windows.ico, embedded in the exe; the size closest to <paramref name="pixels"/> (0: default).</summary>
+    /// <summary>assets/cachestead.ico, embedded in the exe; the size closest to <paramref name="pixels"/> (0: default).</summary>
     public static Icon? LoadIcon(int pixels)
     {
         try
         {
-            using var stream = typeof(Theme).Assembly.GetManifestResourceStream("redis-windows.ico");
+            using var stream = typeof(Theme).Assembly.GetManifestResourceStream("cachestead.ico");
             if (stream == null)
                 return null;
             return pixels > 0 ? new Icon(stream, pixels, pixels) : new Icon(stream);

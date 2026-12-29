@@ -10,7 +10,7 @@
     - scripts/msys2-env.ps1 / build-msys2.ps1 / build-msys2.sh: MSYS2 installer
       and packages from toolchain/toolchain.lock, checked by SHA-256, then the
       Redis build and packaging.
-    - dotnet publish of RedisService.exe and RedisManager.exe with the SDK from
+    - dotnet publish of CachesteadService.exe and CachesteadManager.exe with the SDK from
       global.json and the packages from packages.lock.json (the SDK must be
       installed; any other version is refused).
     - with -Guide: the configuration guide with the pinned Python
@@ -19,7 +19,7 @@
       container; see scripts/config-guide-linux.sh).
     - with -CompareRelease: downloads the newest published release zip of this
       Redis version and compares every exe and dll section by section (scripts/compare-builds.py).
-    - with -Test: RedisManager.exe's unit tests (RedisManager.Tests, a few
+    - with -Test: CachesteadManager.exe's unit tests (RedisManager.Tests, a few
       seconds; not with -NoService), then the release workflow's tests that
       need nothing installed: SET/GET, 2,000 concurrent clients and preload-file, with
       redis-server on 127.0.0.1 only.
@@ -37,10 +37,10 @@
 
   Everything is kept under -Workspace (default: the folder that holds this
   checkout). Output, in <workspace>\work\build-<version>\:
-    Redis-<version>-Windows-x64-msys2-with-Service\   the exes, DLLs, redis.conf,
-                                                      RedisService.exe and RedisManager.exe
-    Redis-<version>-Windows-x64-msys2\                the same without those two
-    Redis-<version>-Windows-x64-msys2*.zip            both, zipped like the release zips
+    Cachestead-<version>-Windows-x64-msys2-with-Service\   the exes, DLLs, redis.conf,
+                                                      CachesteadService.exe and CachesteadManager.exe
+    Cachestead-<version>-Windows-x64-msys2\                the same without those two
+    Cachestead-<version>-Windows-x64-msys2*.zip            both, zipped like the release zips
     SHA256SUMS, sections.txt, toolchain-report.txt    hashes, per-section hashes,
                                                       package versions used
     guide\out\config\                                 configuration guide (-Guide)
@@ -59,13 +59,13 @@ param(
     [string]$Workspace = '',
     [switch]$Guide,
     [switch]$CompareRelease,
-    # Skip RedisService.exe and RedisManager.exe (and so the with-Service
+    # Skip CachesteadService.exe and CachesteadManager.exe (and so the with-Service
     # package), e.g. when the .NET SDK from global.json isn't installed.
     [switch]$NoService,
     [switch]$Test,
     [switch]$ServiceTests,
     [switch]$FullTests,
-    [string]$Repo = 'pveiga2/redis-windows'
+    [string]$Repo = 'pveiga2/cachestead-msys2'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -79,7 +79,7 @@ if ($FullTests) { $Test = $true }
 if ($Guide -and $NoService) { throw '-Guide needs the with-Service package; drop -NoService' }
 if ($ServiceTests) {
     $Test = $true
-    if ($NoService) { throw '-ServiceTests needs RedisService.exe; drop -NoService' }
+    if ($NoService) { throw '-ServiceTests needs CachesteadService.exe; drop -NoService' }
     $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
     if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         throw '-ServiceTests installs temporary Windows services: run it from an elevated PowerShell'
@@ -96,7 +96,7 @@ $msysRoot = Join-Path $Workspace "toolchain\msys64-$lockId"   # a new lock gets 
 $cache = Join-Path $Workspace '_cache\toolchain'
 $downloads = Join-Path $Workspace '_downloads'
 $work = Join-Path $Workspace "work\build-$Version"
-$dist = "Redis-$Version-Windows-x64"
+$dist = "Cachestead-$Version-Windows-x64"
 New-Item -ItemType Directory -Force -Path $cache, $downloads, $work | Out-Null
 # One build or test run per version at a time: a second one would replace files
 # the first is using. Windows releases the lock when this process ends.
@@ -125,8 +125,8 @@ $tarball = Join-Path $work "redis-$Version-source.tar.gz"
 $sourceCommit = & (Join-Path $PSScriptRoot 'redis-source.ps1') -Version $Version -OutFile $tarball `
     -GitDir (Join-Path $Workspace "toolchain\mingit-$mingitTag") -Cache $cache
 
-# 2. RedisService.exe and RedisManager.exe: SDK from global.json, packages from
-#    packages.lock.json (RedisManager\packages.lock.json for RedisManager.exe).
+# 2. CachesteadService.exe and CachesteadManager.exe: SDK from global.json, packages from
+#    packages.lock.json (RedisManager\packages.lock.json for CachesteadManager.exe).
 #    The .NET home, NuGet packages and caches stay inside the workspace.
 $env:DOTNET_CLI_HOME = Join-Path $Workspace '_cache\dotnet-home'
 $env:NUGET_PACKAGES = Join-Path $Workspace '_cache\nuget'
@@ -207,7 +207,7 @@ if ($Test) {
     }
 
     if (-not $NoService) {
-        # RedisManager.exe's unit tests (RedisManager.Tests): seconds; they touch
+        # CachesteadManager.exe's unit tests (RedisManager.Tests): seconds; they touch
         # no service, only temporary folders, which go under the workspace.
         Invoke-Test 'RedisManager unit tests' {
             $savedTemp, $savedTmp = $env:TEMP, $env:TMP
@@ -243,7 +243,7 @@ if ($Test) {
             $value = & $cli -h 127.0.0.1 -p $port GET test_key
             if ($value -ne 'test_value') { throw "GET returned '$value'" }
             # The source link the AGPLv3 asks for (scripts/build-msys2.sh).
-            $link = "source_code:https://github.com/pveiga2/redis-windows$(if ($repoCommit) { "/tree/$repoCommit" })"
+            $link = "source_code:https://github.com/pveiga2/cachestead-msys2$(if ($repoCommit) { "/tree/$repoCommit" })"
             $info = @(& $cli -h 127.0.0.1 -p $port INFO server | ForEach-Object { "$_".Trim() })
             if ($info -notcontains $link) { throw "INFO doesn't have the line $link" }
         } finally { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }
@@ -321,15 +321,17 @@ if ($CompareRelease) {
     if (-not $tag) { throw "There is no release of Redis $Version to compare with" }
     $releaseDir = Join-Path $downloads "release-$tag"
     New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
-    $releasePackage = $package.Replace("Redis-$Version-", "Redis-$tag-")
-    $zip = Join-Path $releaseDir "$releasePackage.zip"
     # The release's SHA256SUMS says which zip is published now: a copy kept
     # from an earlier download is replaced if the release was published again.
     $sumsFile = Join-Path $releaseDir 'SHA256SUMS'
     Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$Repo/releases/download/$tag/SHA256SUMS" -OutFile $sumsFile
-    $line = Get-Content -LiteralPath $sumsFile | Where-Object { $_ -match "^[0-9a-f]{64}  $([regex]::Escape("$releasePackage.zip"))$" } | Select-Object -First 1
-    if (-not $line) { throw "The $tag release's SHA256SUMS has no line for $releasePackage.zip" }
-    $published = ($line -split '\s+')[0]
+    # Releases up to 8.12.2-r2 have zips named Redis-<release>-...
+    $suffix = $package.Substring("Cachestead-$Version".Length)
+    $line = Get-Content -LiteralPath $sumsFile | Where-Object { $_ -match "^[0-9a-f]{64}  (Cachestead|Redis)-$([regex]::Escape("$tag$suffix.zip"))$" } | Select-Object -First 1
+    if (-not $line) { throw "The $tag release's SHA256SUMS has no line for Cachestead-$tag$suffix.zip" }
+    $published, $zipName = $line -split '\s+'
+    $releasePackage = $zipName -replace '\.zip$'
+    $zip = Join-Path $releaseDir $zipName
     if (-not (Test-Path -LiteralPath $zip) -or (Get-Sha256 $zip) -ne $published) {
         Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$Repo/releases/download/$tag/$releasePackage.zip" -OutFile $zip
     }

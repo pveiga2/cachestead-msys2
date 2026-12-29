@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $Dist = (Resolve-Path $Dist).Path
 $port = 6393
-$exe = Join-Path $Dist 'RedisService.exe'
+$exe = Join-Path $Dist 'CachesteadService.exe'
 $cli = Join-Path $Dist 'redis-cli.exe'
 $root = Join-Path $env:RUNNER_TEMP "redis-bgsave-$([guid]::NewGuid().ToString('N'))"
 

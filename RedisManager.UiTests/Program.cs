@@ -17,9 +17,9 @@ internal static class Program
         if (package == null || output == null || !args.Contains("--this-is-a-test-machine"))
         {
             Console.Error.WriteLine(
-                "Clicks through RedisManager.exe by itself. It takes over mouse and keyboard and installs,\r\n" +
+                "Clicks through CachesteadManager.exe by itself. It takes over mouse and keyboard and installs,\r\n" +
                 "stops and removes Windows services (UiTest-*), so use it only on a test machine.\r\n\r\n" +
-                "RedisManager.UiTests.exe --package <folder with RedisManager.exe> --out <folder for the results>\r\n" +
+                "RedisManager.UiTests.exe --package <folder with CachesteadManager.exe> --out <folder for the results>\r\n" +
                 "                         --this-is-a-test-machine [--only <part of a test's name>] [--dump]");
             return 2;
         }
@@ -29,7 +29,7 @@ internal static class Program
 
         var report = new Report(output);
         var machine = new Machine(package);
-        var app = new App(Path.Combine(package, "RedisManager.exe"));
+        var app = new App(Path.Combine(package, "CachesteadManager.exe"));
         try
         {
             if (!Environment.UserInteractive || Process.GetCurrentProcess().SessionId == 0)
@@ -39,7 +39,7 @@ internal static class Program
             if ((size.Width < 1600 || size.Height < 900) && !Win32.SetScreenSize(1920, 1080))
                 report.Line($"The screen stays at {size.Width} x {size.Height}.");
             size = Win32.ScreenSize();
-            report.Line($"RedisManager.exe {FileVersionInfo.GetVersionInfo(Path.Combine(package, "RedisManager.exe")).FileVersion}, " +
+            report.Line($"CachesteadManager.exe {FileVersionInfo.GetVersionInfo(Path.Combine(package, "CachesteadManager.exe")).FileVersion}, " +
                         $"{Environment.OSVersion.VersionString}, screen {size.Width} x {size.Height} at {Win32.ScalingPercent()}%");
             var left = machine.CleanUp();
             if (left.Length > 0)

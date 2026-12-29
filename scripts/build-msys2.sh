@@ -5,11 +5,11 @@
 # workflow and local builds both run this script through
 # scripts/build-msys2.ps1, so the build steps are the same too.
 #
-# Usage: build-msys2.sh <version> <source .tar.gz> <work-dir> [<publish dir: RedisService.exe, RedisManager.exe>]
+# Usage: build-msys2.sh <version> <source .tar.gz> <work-dir> [<publish dir: CachesteadService.exe, CachesteadManager.exe>]
 # REDIS_SOURCE_COMMIT: the redis/redis commit of the source (for the exes' details).
 # REPO_COMMIT: the commit of this repository the build runs from, for the source
 #   link in INFO. Empty (a copy without git): the link goes to the repository.
-# REDIS_DIST: start of the package names, Redis-<version or release tag>-Windows-x64.
+# REDIS_DIST: start of the package names, Cachestead-<version or release tag>-Windows-x64.
 # Leaves in <work-dir>:
 #   $REDIS_DIST-msys2/  and .zip
 #   $REDIS_DIST-msys2-with-Service/ and .zip (if a publish dir is given)
@@ -29,7 +29,7 @@ fi
 dist=${REDIS_DIST:?}
 # Where the source of this build is. The link in INFO names the commit, so it
 # leads to exactly this build's scripts and changes.
-project_url=https://github.com/pveiga2/redis-windows
+project_url=https://github.com/pveiga2/cachestead-msys2
 source_url=$project_url
 if [ -n "${REPO_COMMIT:-}" ]; then
   if [[ ! $REPO_COMMIT =~ ^[0-9a-f]{40}$ ]]; then
@@ -75,9 +75,8 @@ export SOURCE_DATE_EPOCH
 
 cd "redis-$version/src" && ./mkreleasehdr.sh
 sed -i 's/\"\;/\"/' asciilogo.h
-# Startup banner: this fork's address (the build comes from here, not from
-# the original redis-windows project).
-echo '" Redis for Windows Project Home \n"' >> asciilogo.h
+# Startup banner: this project's name and address.
+echo '" Cachestead, derived from Redis Open Source \n"' >> asciilogo.h
 echo "\" $project_url  \\n\\n\";" >> asciilogo.h
 sed -i 's/all: \(.*\) module_tests$/all: \1/' Makefile
 
@@ -149,11 +148,11 @@ if [[ ! $redis_version =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
 fi
 file_version="${BASH_REMATCH[1]},${BASH_REMATCH[2]},${BASH_REMATCH[3]},0"
 # Application manifest (asInvoker, Windows 10+, long paths), shared with
-# RedisService.exe. It takes the place of MSYS2's default manifest, which gcc
+# CachesteadService.exe. It takes the place of MSYS2's default manifest, which gcc
 # links last: ld keeps ours and drops the default one.
 cp "$repo/app.manifest" app.manifest
-# Icon (assets/redis-windows.ico, made from assets/redis-windows.svg).
-cp "$repo/assets/redis-windows.ico" redis-windows.ico
+# Icon (assets/cachestead.ico, made from assets/cachestead.svg).
+cp "$repo/assets/cachestead.ico" cachestead.ico
 write_version_resource() {
   local name=$1 description=$2
   cat > "$name-version.rc" <<RC
@@ -174,10 +173,10 @@ BEGIN
       VALUE "FileVersion", "$redis_version"
       VALUE "InternalName", "$name"
       VALUE "OriginalFilename", "$name.exe"
-      VALUE "ProductName", "Redis $redis_version for Windows (redis-windows fork build)"
+      VALUE "ProductName", "Cachestead (derived from Redis Open Source $redis_version)"
       VALUE "ProductVersion", "$redis_version"
       VALUE "LegalCopyright", "Copyright (c) 2009-Present, Redis Ltd. Licensed under RSALv2, SSPLv1 or AGPLv3."
-      VALUE "Comments", "Not an official Redis Ltd release. Built with MSYS2 from the official Redis $redis_version source, github.com/redis/redis commit $source_commit: $project_url"
+      VALUE "Comments", "Modified version, not an official Redis Ltd release. Built with MSYS2 from the official Redis $redis_version source, github.com/redis/redis commit $source_commit: $project_url"
     END
   END
   BLOCK "VarFileInfo"
@@ -186,7 +185,7 @@ BEGIN
   END
 END
 1 24 "app.manifest"
-1 ICON "redis-windows.ico"
+1 ICON "cachestead.ico"
 RC
   # .res, not .o: the Makefile's first run deletes *.o.
   windres -O coff -i "$name-version.rc" -o "$name-version.res"
@@ -278,7 +277,7 @@ mkdir -p "$dist-msys2/licenses"
 bash "$repo/scripts/collect-licenses.sh" "redis-$version" "$source_commit" / "$dist-msys2/licenses"
 zip -q -r "$dist-msys2.zip" "$dist-msys2"
 
-# Service package (with RedisService.exe and RedisManager.exe)
+# Service package (with CachesteadService.exe and CachesteadManager.exe)
 if [ -n "$publish" ]; then
   cp -r "$dist-msys2" "$dist-msys2-with-Service"
   cp -r "$publish"/* "$dist-msys2-with-Service/"

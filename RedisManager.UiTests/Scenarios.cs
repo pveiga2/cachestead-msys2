@@ -13,7 +13,7 @@ using static RedisManager.UiTests.Win32;
 namespace RedisManager.UiTests;
 
 /// <summary>
-/// What people do with Redis Manager, in the order they would. Every test
+/// What people do with Cachestead Manager, in the order they would. Every test
 /// starts at the main window and makes sure itself that the services it
 /// needs are there, so one failure doesn't cause the next.
 /// </summary>
@@ -49,7 +49,7 @@ internal sealed class Scenarios(App app, Machine machine, Report report)
     public void About()
     {
         Main.Button("About").Click();
-        var about = app.Dialog("About Redis Manager");
+        var about = app.Dialog("About Cachestead Manager");
         Layout.Check(about);
         Expect.Contains("without warranty", about.Text(), "The About window");
         about.Button("Close").Click();
@@ -654,7 +654,7 @@ internal sealed class Scenarios(App app, Machine machine, Report report)
         }
         finally
         {
-            // The next tests need the folder, also if Redis Manager didn't fix it.
+            // The next tests need the folder, also if Cachestead Manager didn't fix it.
             // Twice: with (OI)(CI), icacls leaves out the files that are already there.
             if (!isFixed)
             {
@@ -928,7 +928,7 @@ internal sealed class Scenarios(App app, Machine machine, Report report)
             // Not before the work has begun: a close sent in the same instant as the answer comes too early.
             Expect.Soon(() => app.Row(A).Status == "Restarting...", () => $"the list shows that {A} restarts ({app.FindRow(A)})", 5);
             PostClose(Main.Handle);
-            var question = app.Dialog("Redis Manager", 3);
+            var question = app.Dialog("Cachestead Manager", 3);
             Expect.Contains("Still working on", question.Text(), "The question");
             Expect.Contains("has to finish this first", question.Text(), "The question");
             return question;
@@ -937,14 +937,14 @@ internal sealed class Scenarios(App app, Machine machine, Report report)
         CloseDuringRestart().Answer(No);
         app.WaitFor(A, "Running", "Responding");
         app.ExpectNoDialog(2);
-        Expect.That(app.Running, "Redis Manager closed although the answer was No.");
+        Expect.That(app.Running, "Cachestead Manager closed although the answer was No.");
         var second = Redis.Of(A).RunId;
         Expect.That(second != run, "Redis was not restarted.");
 
         CloseDuringRestart().Answer(Yes);
-        Expect.Soon(() => !app.Running, "Redis Manager closes by itself after the answer Yes", 60);
-        Expect.Same(ServiceControllerStatus.Running, Machine.Status(A), "The service after Redis Manager closed itself");
-        Expect.Same("PONG", Redis.Of(A).Send("PING"), "Redis's answer after Redis Manager closed itself");
+        Expect.Soon(() => !app.Running, "Cachestead Manager closes by itself after the answer Yes", 60);
+        Expect.Same(ServiceControllerStatus.Running, Machine.Status(A), "The service after Cachestead Manager closed itself");
+        Expect.Same("PONG", Redis.Of(A).Send("PING"), "Redis's answer after Cachestead Manager closed itself");
         Expect.That(Redis.Of(A).RunId != second, "Redis was not restarted.");
         app.Start();
     }
@@ -975,11 +975,11 @@ internal sealed class Scenarios(App app, Machine machine, Report report)
         Expect.That(File.Exists(Machine.ConfigFile(A)) && Directory.EnumerateFiles(Machine.DataFolder(A)).Any(), "Files were deleted.");
     }
 
-    [Test("Redis Manager closes when nothing is going on")]
+    [Test("Cachestead Manager closes when nothing is going on")]
     public void Close()
     {
         PostClose(Main.Handle);
-        Expect.Soon(() => !app.Running, "Redis Manager closes");
+        Expect.Soon(() => !app.Running, "Cachestead Manager closes");
         app.Start();
     }
 

@@ -1,11 +1,16 @@
-# Redis for Windows
+# Cachestead
 
-[![Release](https://img.shields.io/github/v/release/pveiga2/redis-windows)](https://github.com/pveiga2/redis-windows/releases)
+[![Release](https://img.shields.io/github/v/release/pveiga2/cachestead-msys2)](https://github.com/pveiga2/cachestead-msys2/releases)
 
-基于官方 Redis 源码编译的 Windows 版本。
+使用 [MSYS2](https://www.msys2.org/) 制作的 Windows 构建，部分内容源自 Redis® Open Source 8.12.2 版。
 
 > [!NOTE]
 > **本项目建立在 [redis-windows](https://github.com/redis-windows/redis-windows) 团队的工作之上。** 本项目最初 fork 自他们的仓库。没有他们的启发和奠基工作（基于 MSYS2 的 Redis 自动化构建、打包以及最初的 `RedisService`），就不会有本项目。衷心感谢！详见[致谢](#致谢)。
+
+> [!NOTE]
+> **为什么叫 Cachestead？** 这里的程序来自 Redis® Open Source 8.12.2 版的官方源码，做了[少量修改](THIRD-PARTY-NOTICES.md#redis-license-and-changes)，并为 Windows 构建。Redis 的许可证允许这样做，但 Redis Ltd. 的[商标政策](https://redis.io/legal/trademark-policy/)要求修改版不得以 “Redis” 作为自己的名称，因此本项目使用了自己的名称。在 8.12.2-r2 及之前的版本中，本项目名为 redis-windows。
+>
+> `redis-server.exe`、`redis-cli.exe` 等程序的文件名保持不变，因此命令、脚本和 `redis.conf` 照常可用。这不是 Redis 官方产品。`CachesteadService.exe` 和 `CachesteadManager.exe` 即原来的 `RedisService.exe` 和 `RedisManager.exe`。
 
 > [!WARNING]
 > **非官方构建，不提供任何担保，不声明适用于生产环境。** 本项目的所有内容均按“原样”（AS IS）提供，不附带任何明示或暗示的担保或条件。维护者不声明这些构建适用于生产环境或任何其他用途，也不对使用它们造成的任何损失或损害承担责任或义务。无论是否用于生产环境，使用与否均由您自行决定并自担风险。详见[免责声明](#免责声明)。
@@ -16,26 +21,26 @@
 # 下载解压后，直接运行
 redis-server.exe redis.conf
 
-# 或使用 RedisService（推荐）
-RedisService.exe run --foreground
+# 或使用 CachesteadService（推荐）
+CachesteadService.exe run --foreground
 ```
 
 ## 使用方式
 
-### 方式一：RedisService.exe（推荐）
+### 方式一：CachesteadService.exe（推荐）
 
 自动处理路径转换，支持 Windows 原生路径。
 
 ```cmd
 # 前台运行
-RedisService.exe run --foreground --port 6379 --dir C:\redis-data
+CachesteadService.exe run --foreground --port 6379 --dir C:\redis-data
 
 # 安装为 Windows 服务
-RedisService.exe install -c C:\config\redis.conf --dir D:\data\redis --port 6379
+CachesteadService.exe install -c C:\config\redis.conf --dir D:\data\redis --port 6379
 net start Redis
 
 # 卸载服务
-RedisService.exe uninstall
+CachesteadService.exe uninstall
 ```
 
 ### 方式二：redis-server.exe（直接运行）
@@ -66,10 +71,10 @@ dir C:/redis/data
 logfile C:/redis/logs/redis.log
 ```
 
-## RedisService 命令参考
+## CachesteadService 命令参考
 
 ```cmd
-RedisService.exe [command] [options]
+CachesteadService.exe [command] [options]
 
 Commands:
   install       安装为 Windows 服务
@@ -94,20 +99,20 @@ Options:
 配置文件、数据目录、程序可位于任意位置：
 
 ```cmd
-# 程序: C:\redis\RedisService.exe
+# 程序: C:\redis\CachesteadService.exe
 # 配置: D:\config\redis.conf
 # 数据: E:\data\redis
 
-RedisService.exe run -c D:\config\redis.conf --dir E:\data\redis --foreground
+CachesteadService.exe run -c D:\config\redis.conf --dir E:\data\redis --foreground
 ```
 
 ## 数据持久化
 
-关闭 Redis 时数据自动保存。`RedisService.exe` 会正确传递 `--dir` 参数确保数据保存到指定目录。
+关闭 Redis 时数据自动保存。`CachesteadService.exe` 会正确传递 `--dir` 参数确保数据保存到指定目录。
 
 ```cmd
 # 启动
-RedisService.exe run --foreground --dir C:\redis-data
+CachesteadService.exe run --foreground --dir C:\redis-data
 
 # 写入数据
 redis-cli SET mykey myvalue
@@ -128,7 +133,7 @@ redis-cli GET mykey   # 返回 "myvalue"
 redis-server.exe /cygdrive/c/config/redis.conf
 ```
 
-或使用 `RedisService.exe`，它自动处理路径转换。
+或使用 `CachesteadService.exe`，它自动处理路径转换。
 
 ### 数据丢失？
 
@@ -140,7 +145,7 @@ redis-server.exe /cygdrive/c/config/redis.conf
 
 - 编译工具：MSYS2
 - 服务包装：.NET 10.0
-- 路径转换：RedisService 自动处理 Windows ↔ Cygwin
+- 路径转换：CachesteadService 自动处理 Windows ↔ Cygwin
 
 ---
 
@@ -154,7 +159,7 @@ redis-server.exe /cygdrive/c/config/redis.conf
 
 ## 许可证
 
-本仓库自身的文件、`RedisService.exe` 和 `RedisManager.exe` 采用 [Apache License 2.0](LICENSE)（参见 [NOTICE](NOTICE)）。Redis 程序及其配置文件适用 Redis 自己的许可证（RSALv2、SSPLv1 或 AGPLv3，由您选择）；本项目依据 AGPLv3 分发经少量修改的 Redis 程序。DLL、.NET 运行时及其他第三方组件适用各自的许可证。详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)（英文）；完整的许可证文本位于压缩包的 `licenses` 文件夹中。
+本仓库自身的文件、`CachesteadService.exe` 和 `CachesteadManager.exe` 采用 [Apache License 2.0](LICENSE)（参见 [NOTICE](NOTICE)）。Redis 程序及其配置文件适用 Redis 自己的许可证（RSALv2、SSPLv1 或 AGPLv3，由您选择）；本项目依据 AGPLv3 分发经少量修改的 Redis 程序。DLL、.NET 运行时及其他第三方组件适用各自的许可证。详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)（英文）；完整的许可证文本位于压缩包的 `licenses` 文件夹中。
 
 ## 免责声明
 

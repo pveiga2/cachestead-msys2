@@ -4,7 +4,7 @@
 # - Windows lets it stop before a shutdown, and waits long enough for it (the
 #   shutdown itself is not tried);
 # - if redis-server is killed, Windows restarts the service automatically;
-# - if RedisService.exe is killed, the Redis it leaves behind saves and makes
+# - if CachesteadService.exe is killed, the Redis it leaves behind saves and makes
 #   room for the new one, so no key is lost;
 # - each start, clean stop and crash is in the Application event log
 #   (source "Redis", event IDs 1000, 1001 and 1002).
@@ -44,7 +44,7 @@ function Wait-RedisReady {
 
 $testStart = Get-Date
 try {
-    & (Join-Path $Dist 'RedisService.exe') install --service-name $service -c $conf --dir $data --port $port --start-mode manual
+    & (Join-Path $Dist 'CachesteadService.exe') install --service-name $service -c $conf --dir $data --port $port --start-mode manual
     if ($LASTEXITCODE -ne 0) { throw 'Service install failed' }
 
     $startName = (Get-CimInstance Win32_Service -Filter "Name='$service'").StartName
@@ -99,12 +99,12 @@ try {
     if ($value -ne 'persist_value') { throw "Key lost after crash restart, got: '$value'" }
     Write-Output "Crash recovery test passed (restarted in $i s)"
 
-    # The same for RedisService.exe. Its Redis goes on; the key set now is only
+    # The same for CachesteadService.exe. Its Redis goes on; the key set now is only
     # in that Redis's memory until it saves.
     $before = $svc.ProcessId
     Stop-Process -Id $before -Force
     $set = Invoke-Cli SET leftover_key leftover_value
-    if ($set -ne 'OK') { throw "SET after killing RedisService.exe failed: $set" }
+    if ($set -ne 'OK') { throw "SET after killing CachesteadService.exe failed: $set" }
     $recovered = $false
     for ($i = 0; $i -lt 60; $i++) {
         Start-Sleep -Seconds 1
@@ -114,9 +114,9 @@ try {
             break
         }
     }
-    if (-not $recovered) { throw 'Service did not come back after RedisService.exe was killed' }
+    if (-not $recovered) { throw 'Service did not come back after CachesteadService.exe was killed' }
     $value = Invoke-Cli GET leftover_key
-    if ($value -ne 'leftover_value') { throw "Key lost after RedisService.exe was killed, got: '$value'" }
+    if ($value -ne 'leftover_value') { throw "Key lost after CachesteadService.exe was killed, got: '$value'" }
     Write-Output "Left-over Redis test passed (restarted in $i s)"
 
     # Event Log: install registered the "Redis" source; the service account
@@ -156,6 +156,6 @@ catch {
 }
 finally {
     Stop-Service $service -ErrorAction SilentlyContinue
-    & (Join-Path $Dist 'RedisService.exe') uninstall --service-name $service | Out-Null
+    & (Join-Path $Dist 'CachesteadService.exe') uninstall --service-name $service | Out-Null
     Remove-Item Env:REDISCLI_AUTH -ErrorAction SilentlyContinue
 }

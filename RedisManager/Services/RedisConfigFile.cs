@@ -12,8 +12,10 @@ namespace RedisManager.Services;
 internal sealed class RedisConfigFile
 {
     /// <summary>Put in front of lines the editor comments out, so people can see why.</summary>
-    public const string DisabledMark = "# (replaced by Redis Manager) ";
-    private const string AppendedHeader = "# Settings added by Redis Manager";
+    public const string DisabledMark = "# (replaced by Cachestead Manager) ";
+    // From before the program was renamed (version 2.0.0).
+    private const string OldAppendedHeader = "# Settings added by Redis Manager";
+    private const string AppendedHeader = "# Settings added by Cachestead Manager";
 
     private readonly List<string> _lines;
     private readonly string _newLine;
@@ -177,7 +179,7 @@ internal sealed class RedisConfigFile
             }
         }
 
-        if (!_lines.Any(l => l.Trim() == AppendedHeader))
+        if (!_lines.Any(l => l.Trim() is AppendedHeader or OldAppendedHeader))
         {
             if (_lines.Count > 0 && _lines[_lines.Count - 1].Trim().Length > 0)
                 _lines.Add("");

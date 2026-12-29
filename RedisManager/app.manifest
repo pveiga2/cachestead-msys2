@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <!-- Application manifest of RedisManager.exe. The same as ..\app.manifest
+  <!-- Application manifest of CachesteadManager.exe. The same as ..\app.manifest
        (Windows 10+, long paths) except that it asks for administrator rights:
        installing, removing, starting and stopping services needs them. -->
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
