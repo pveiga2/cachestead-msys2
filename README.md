@@ -544,14 +544,14 @@ Each release has three independent checks:
    ```bash
    gh attestation verify Cachestead-8.12.2-r3-Windows-x64-msys2-with-Service.zip --repo pveiga2/cachestead-msys2
    ```
-   This works for the zips and for every exe and dll extracted from them. Releases up to 8.12.2-r2 were built under the old names: their files are called `Redis-<release>-...`, and the repository to give is `pveiga2/redis-windows`.
+   This works for the zips and for every exe and dll extracted from them.
 3. **Maintainer signature.** Once a release has been checked, the maintainer signs `SHA256SUMS` with an SSH key and attaches `SHA256SUMS.sig`. Verify it against the public keys on the maintainer's GitHub profile:
    ```bash
    curl -s https://github.com/pveiga2.keys | sed 's/^/pveiga2 /' > allowed_signers
    ssh-keygen -Y verify -f allowed_signers -I pveiga2 -n file -s SHA256SUMS.sig < SHA256SUMS
    ```
 
-Maintainers sign with `scripts/sign-release.ps1 -Tag <release>`, for example `-Tag 8.12.2-r2`. It downloads the release, checks every hash and the build provenance, signs `SHA256SUMS` with the local SSH key (which never leaves the machine), verifies the signature against the GitHub profile keys, and with `-Upload` attaches `SHA256SUMS.sig` to the release.
+Maintainers sign with `scripts/sign-release.ps1 -Tag <release>`, for example `-Tag 8.12.2-r3`. It downloads the release, checks every hash and the build provenance, signs `SHA256SUMS` with the local SSH key (which never leaves the machine), verifies the signature against the GitHub profile keys, and with `-Upload` attaches `SHA256SUMS.sig` to the release.
 
 The [wiki](https://github.com/pveiga2/cachestead-msys2/wiki) has this documentation split into pages, with diagrams. It is edited on the wiki itself, not in this repository.
 
