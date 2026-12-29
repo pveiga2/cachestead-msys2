@@ -10,7 +10,7 @@ Part of the [Redis 8.12.2 configuration guide for Windows](README.md). Descripti
 
 **Windows: ⚠️ Works, with caveats**
 
-No modules ship with this build. Redis 8's bundled modules (JSON, Search, Time Series, probabilistic types) don't build on MSYS2, so this fork builds Redis core only. Vector sets are compiled into the server and work.
+No modules ship with this build. Redis 8's bundled modules (JSON, Search, Time Series, probabilistic types) don't build on MSYS2, so this project builds Redis core only. Vector sets are compiled into the server and work.
 
 | | |
 |---|---|

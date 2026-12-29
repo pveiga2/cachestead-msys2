@@ -12,7 +12,7 @@ Part of the [Redis 8.12.2 configuration guide for Windows](README.md). Descripti
 
 **Windows: ⚠️ Works, with caveats**
 
-Windows doesn't send SIGINT or SIGTERM to a service, so these rarely apply. RedisService stops Redis with `SHUTDOWN` instead. Stopping the process any other way (Task Manager's End task, `taskkill /F`, `Stop-Process`) ends it at once without saving, where SIGTERM on Linux saves first (CI check "Process stopped without SHUTDOWN").
+Windows doesn't send SIGINT or SIGTERM to a service, so these rarely apply. CachesteadService stops Redis with `SHUTDOWN` instead. Stopping the process any other way (Task Manager's End task, `taskkill /F`, `Stop-Process`) ends it at once without saving, where SIGTERM on Linux saves first (CI check "Process stopped without SHUTDOWN").
 
 | | |
 |---|---|
@@ -52,7 +52,7 @@ shutdown-on-sigterm default
 
 **Windows: ⚠️ Works, with caveats**
 
-Windows doesn't send SIGINT or SIGTERM to a service, so these rarely apply. RedisService stops Redis with `SHUTDOWN` instead. Stopping the process any other way (Task Manager's End task, `taskkill /F`, `Stop-Process`) ends it at once without saving, where SIGTERM on Linux saves first (CI check "Process stopped without SHUTDOWN").
+Windows doesn't send SIGINT or SIGTERM to a service, so these rarely apply. CachesteadService stops Redis with `SHUTDOWN` instead. Stopping the process any other way (Task Manager's End task, `taskkill /F`, `Stop-Process`) ends it at once without saving, where SIGTERM on Linux saves first (CI check "Process stopped without SHUTDOWN").
 
 | | |
 |---|---|

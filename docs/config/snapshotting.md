@@ -45,7 +45,7 @@ dbfilename dump.rdb    # active in redis.conf
 
 **Windows: ⚠️ Works, with caveats**
 
-Write paths in a spelling the MSYS2 runtime understands: "Path spellings on Windows" in the guide's README lists which ones CI found to work. Relative paths are relative to the working folder (the program folder under RedisService).
+Write paths in a spelling the MSYS2 runtime understands: "Path spellings on Windows" in the guide's README lists which ones CI found to work. Relative paths are relative to the working folder (the program folder under CachesteadService).
 
 | | |
 |---|---|

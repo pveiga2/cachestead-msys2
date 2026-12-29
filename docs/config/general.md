@@ -107,7 +107,7 @@ crash-memcheck-enabled no
 
 **Windows: ⚠️ Works, with caveats**
 
-Works for a server started by hand, but never set it for the Windows service: RedisService would see redis-server exit and treat it as a crash. CI check: with `daemonize yes` the launcher process exits and a detached server keeps answering.
+Works for a server started by hand, but never set it for the Windows service: CachesteadService would see redis-server exit and treat it as a crash. CI check: with `daemonize yes` the launcher process exits and a detached server keeps answering.
 
 | | |
 |---|---|
@@ -214,7 +214,7 @@ locale-collate ""    # active in redis.conf
 
 **Windows: ⚠️ Works, with caveats**
 
-Write paths in a spelling the MSYS2 runtime understands: "Path spellings on Windows" in the guide's README lists which ones CI found to work. Relative paths are relative to the working folder (the program folder under RedisService).
+Write paths in a spelling the MSYS2 runtime understands: "Path spellings on Windows" in the guide's README lists which ones CI found to work. Relative paths are relative to the working folder (the program folder under CachesteadService).
 
 | | |
 |---|---|
@@ -269,7 +269,7 @@ loglevel notice    # active in redis.conf
 
 **Windows: ⚠️ Works, with caveats**
 
-Upstream redis.conf points this at `/var/run/redis_6379.pid`, which doesn't exist in this build, so this fork's redis.conf changes it to `./redis_6379.pid` (relative to the working folder).
+Upstream redis.conf points this at `/var/run/redis_6379.pid`, which doesn't exist in this build, so this project's redis.conf changes it to `./redis_6379.pid` (relative to the working folder).
 
 | | |
 |---|---|
